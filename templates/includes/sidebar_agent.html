@@ -1,0 +1,16 @@
+<div class="hd-nav-section-label">Support Workspace</div>
+<a href="{% url 'dashboard:agent_dashboard' %}" class="hd-sidebar-link {% if request.resolver_match.url_name == 'agent_dashboard' %}active{% endif %}">
+  <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+</a>
+<a href="{% url 'tickets:assigned_tickets' %}" class="hd-sidebar-link {% if request.resolver_match.url_name == 'assigned_tickets' %}active{% endif %}">
+  <i class="bi bi-inboxes"></i><span>Assigned Tickets</span>
+</a>
+<a href="{% url 'tickets:assigned_tickets' %}?status=RESOLVED" class="hd-sidebar-link">
+  <i class="bi bi-check2-circle"></i><span>Resolution History</span>
+</a>
+<a href="{% url 'chatbot:chat' %}" class="hd-sidebar-link {% if request.resolver_match.namespace == 'chatbot' %}active{% endif %}">
+  <i class="bi bi-robot"></i><span>AI Assistant</span>
+</a>
+<a href="{% url 'notifications:list' %}" class="hd-sidebar-link {% if request.resolver_match.namespace == 'notifications' %}active{% endif %}">
+  <i class="bi bi-bell"></i><span>Notifications</span>
+</a>

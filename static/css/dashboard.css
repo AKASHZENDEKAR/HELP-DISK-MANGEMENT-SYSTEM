@@ -1,0 +1,275 @@
+/* ==========================================================================
+   HELPDESK AI — SaaS Dashboard Shell, Sidebar, Tables & Floating Chatbot
+   ========================================================================== */
+
+.hd-app-shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--hd-bg);
+}
+
+/* Sidebar */
+.hd-sidebar {
+  width: 264px;
+  flex-shrink: 0;
+  background: #0F172A;
+  color: #E2E8F0;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 1030;
+  transition: transform 0.25s ease;
+}
+
+.hd-sidebar-brand {
+  padding: 1.25rem 1.25rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.hd-sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 0.75rem;
+}
+
+.hd-nav-section-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #64748B;
+  font-weight: 700;
+  padding: 0.65rem 0.85rem 0.3rem;
+}
+
+.hd-sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  margin-bottom: 0.2rem;
+  border-radius: 10px;
+  color: #CBD5E1;
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: background 0.15s ease, color 0.15s ease;
+  border: 0;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+}
+
+.hd-sidebar-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+}
+
+.hd-sidebar-link.active {
+  background: #2563EB;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+}
+
+.hd-sidebar-footer {
+  padding: 0.85rem 0.75rem 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Main Content Area */
+.hd-main-wrapper {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.hd-topbar {
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--hd-border);
+  padding: 0.75rem 1.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.hd-content {
+  padding: 1.5rem;
+  flex: 1;
+}
+
+/* Stat KPI Cards */
+.hd-kpi-card {
+  background: #FFFFFF;
+  border: 1px solid var(--hd-border);
+  border-radius: 14px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--hd-shadow-sm);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.hd-kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--hd-shadow-md);
+}
+
+.hd-kpi-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.hd-kpi-value {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--hd-secondary);
+  line-height: 1.2;
+}
+
+/* Tables */
+.hd-table thead th {
+  background: #F8FAFC;
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--hd-border);
+  padding: 0.85rem 1rem;
+}
+
+.hd-table tbody td {
+  padding: 0.9rem 1rem;
+  vertical-align: middle;
+  border-color: #F1F5F9;
+}
+
+.hd-table tbody tr:hover {
+  background-color: #F8FAFC;
+}
+
+/* Empty State */
+.hd-empty-state {
+  text-align: center;
+  padding: 2.75rem 1.5rem;
+  color: var(--hd-muted);
+}
+
+/* Charts */
+.hd-chart-box {
+  position: relative;
+  height: 270px;
+}
+
+/* Floating AI Chatbot Widget */
+.hd-chat-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1050;
+  border-radius: 999px;
+  padding: 0.75rem 1.25rem;
+  box-shadow: 0 14px 30px rgba(37, 99, 235, 0.35);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 600;
+}
+
+.hd-chat-drawer {
+  position: fixed;
+  right: 24px;
+  bottom: 84px;
+  width: 380px;
+  max-width: calc(100vw - 32px);
+  height: 510px;
+  max-height: calc(100vh - 120px);
+  background: #FFFFFF;
+  border: 1px solid var(--hd-border);
+  border-radius: 16px;
+  box-shadow: 0 22px 50px rgba(15, 23, 42, 0.22);
+  display: none;
+  flex-direction: column;
+  z-index: 1050;
+  overflow: hidden;
+}
+
+.hd-chat-drawer.open {
+  display: flex;
+  animation: fadeSlideUp 0.2s ease-out;
+}
+
+.hd-chat-header {
+  background: linear-gradient(135deg, #0F172A, #2563EB);
+  color: #FFFFFF;
+  padding: 0.9rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hd-chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  background: #F8FAFC;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.hd-bubble {
+  max-width: 85%;
+  padding: 0.65rem 0.9rem;
+  border-radius: 14px;
+  font-size: 0.9rem;
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+.hd-bubble-user {
+  align-self: flex-end;
+  background: #2563EB;
+  color: #FFFFFF;
+  border-bottom-right-radius: 4px;
+}
+
+.hd-bubble-bot {
+  align-self: flex-start;
+  background: #FFFFFF;
+  color: #0F172A;
+  border: 1px solid var(--hd-border);
+  border-bottom-left-radius: 4px;
+  box-shadow: var(--hd-shadow-sm);
+}
+
+/* Mobile Responsive Sidebar */
+@media (max-width: 991.98px) {
+  .hd-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    transform: translateX(-100%);
+  }
+  .hd-sidebar.show {
+    transform: translateX(0);
+  }
+  .hd-sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    z-index: 1025;
+  }
+  .hd-sidebar-backdrop.show {
+    display: block;
+  }
+}

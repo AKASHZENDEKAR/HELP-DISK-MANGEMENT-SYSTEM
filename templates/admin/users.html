@@ -1,0 +1,74 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Manage Users — HELPDESK AI{% endblock %}
+{% block page_title %}Manage Users{% endblock %}
+{% block page_subtitle %}Review registered employees, customers, and account status{% endblock %}
+{% block content %}
+<div class="hd-card p-3 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label small fw-semibold">Search Users</label>
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Username, email, or name...">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold">Role</label>
+      <select name="role" class="form-select">
+        <option value="">All Roles</option>
+        {% for code, label in role_choices %}
+          <option value="{{ code }}" {% if role_filter == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4 d-flex gap-2">
+      <button type="submit" class="btn btn-primary">Filter</button>
+      <a href="{% url 'dashboard:admin_users' %}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="hd-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table hd-table align-middle mb-0">
+      <thead>
+        <tr><th>User</th><th>Email</th><th>Role</th><th>Department</th><th>Status</th><th class="text-end">Action</th></tr>
+      </thead>
+      <tbody>
+        {% for u in users_list %}
+          <tr>
+            <td class="fw-semibold">{{ u.display_name }} <div class="small text-muted">@{{ u.username }}</div></td>
+            <td class="small">{{ u.email }}</td>
+            <td><span class="badge badge-soft-primary">{{ u.get_role_display }}</span></td>
+            <td>
+              <form method="post" class="d-flex gap-1 align-items-center">
+                {% csrf_token %}
+                <input type="hidden" name="user_id" value="{{ u.pk }}">
+                <input type="hidden" name="action" value="update_department">
+                <input type="text" name="department" value="{{ u.department }}" class="form-control form-control-sm" style="max-width: 140px;">
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Save</button>
+              </form>
+            </td>
+            <td>
+              {% if u.is_active %}
+                <span class="badge badge-soft-success">Active</span>
+              {% else %}
+                <span class="badge badge-soft-danger">Inactive</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <form method="post" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="user_id" value="{{ u.pk }}">
+                <input type="hidden" name="action" value="toggle_active">
+                <button type="submit" class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                  {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No matching users found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

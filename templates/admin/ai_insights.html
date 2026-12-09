@@ -1,0 +1,75 @@
+{% extends "base_dashboard.html" %}
+{% block title %}AI Insights — HELPDESK AI{% endblock %}
+{% block page_title %}AI Insights{% endblock %}
+{% block page_subtitle %}Live sentiment breakdown, triage engine telemetry, and ticket summaries{% endblock %}
+{% block content %}
+{{ chart_data|json_script:"dashboard-chart-data" }}
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="hd-kpi-card">
+      <div class="small text-muted fw-semibold">AI Integration Status</div>
+      <div class="mt-2">
+        {% if openai_configured %}
+          <span class="badge badge-soft-success">OpenAI Connected ({{ openai_model }})</span>
+        {% else %}
+          <span class="badge badge-soft-warning">Rule-Based Fallback Active (No API Key)</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="hd-kpi-card">
+      <div class="small text-muted fw-semibold">Negative Sentiment Tickets</div>
+      <div class="hd-kpi-value text-danger">{{ sentiment_counts.Negative }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="hd-kpi-card">
+      <div class="small text-muted fw-semibold">AI Analyses (OpenAI / Rule-Based)</div>
+      <div class="hd-kpi-value">{{ engine_counts.openai }} / {{ engine_counts.rule_based }}</div>
+      <div class="small text-muted">Live engine telemetry from PostgreSQL</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="hd-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Sentiment Distribution</h2>
+      <div class="hd-chart-box"><canvas id="sentimentChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="hd-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">AI Processing Engine Usage</h2>
+      <div class="hd-chart-box"><canvas id="engineChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="hd-card overflow-hidden">
+  <div class="p-3 border-bottom"><h2 class="h6 fw-bold mb-0">Recent Ticket AI Analyses</h2></div>
+  <div class="table-responsive">
+    <table class="table hd-table align-middle mb-0">
+      <thead>
+        <tr><th>Ticket</th><th>Suggested Category</th><th>AI Priority</th><th>Sentiment</th><th>Engine</th><th>Summary</th></tr>
+      </thead>
+      <tbody>
+        {% for a in analyses %}
+          <tr>
+            <td><a href="{% url 'tickets:ticket_detail' a.ticket.ticket_number %}" class="fw-semibold text-decoration-none">{{ a.ticket.ticket_number }}</a></td>
+            <td class="small">{{ a.suggested_category }}</td>
+            <td>{% include "includes/priority_badge.html" with priority=a.suggested_priority %}</td>
+            <td><span class="badge {% if a.sentiment == 'Negative' %}badge-soft-danger{% elif a.sentiment == 'Positive' %}badge-soft-success{% else %}badge-soft-slate{% endif %}">{{ a.sentiment }}</span></td>
+            <td class="small">{{ a.engine_used }}</td>
+            <td class="small text-muted">{{ a.summary|truncatechars:80 }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No AI ticket analyses recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

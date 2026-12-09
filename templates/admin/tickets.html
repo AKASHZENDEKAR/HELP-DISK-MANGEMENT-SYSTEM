@@ -1,0 +1,85 @@
+{% extends "base_dashboard.html" %}
+{% block title %}All Tickets — HELPDESK AI{% endblock %}
+{% block page_title %}{% if unassigned_only %}Assign Tickets{% else %}All Support Tickets{% endif %}{% endblock %}
+{% block page_subtitle %}Search, filter, sort, and assign tickets across support agents{% endblock %}
+{% block content %}
+<div class="hd-card p-3 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    {% if unassigned_only %}<input type="hidden" name="unassigned" value="1">{% endif %}
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold">Search</label>
+      <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="ID, title, or keyword...">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Status</label>
+      <select name="status" class="form-select">
+        <option value="">All Statuses</option>
+        {% for code, label in status_choices %}
+          <option value="{{ code }}" {% if filters.status == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Priority</label>
+      <select name="priority" class="form-select">
+        <option value="">All Priorities</option>
+        {% for code, label in priority_choices %}
+          <option value="{{ code }}" {% if filters.priority == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold">Category</label>
+      <select name="category" class="form-select">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat.slug }}" {% if filters.category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-primary w-100">Apply</button>
+    </div>
+  </form>
+</div>
+
+<div class="hd-card overflow-hidden p-3">
+  <div class="table-responsive">
+    <table class="table hd-table align-middle mb-0">
+      <thead>
+        <tr><th>Ticket ID</th><th>Title</th><th>Category</th><th>Priority</th><th>Status</th><th>Quick Assign Agent</th><th>Created</th></tr>
+      </thead>
+      <tbody>
+        {% for t in tickets %}
+          <tr>
+            <td><a href="{% url 'tickets:ticket_detail' t.ticket_number %}" class="fw-bold text-decoration-none">{{ t.ticket_number }}</a></td>
+            <td>
+              <a href="{% url 'tickets:ticket_detail' t.ticket_number %}" class="text-dark fw-semibold text-decoration-none">{{ t.title|truncatechars:42 }}</a>
+              <div class="small text-muted">By {{ t.created_by.display_name }}</div>
+            </td>
+            <td class="small">{{ t.category.name }}</td>
+            <td>{% include "includes/priority_badge.html" with priority=t.priority %}</td>
+            <td>{% include "includes/status_badge.html" with status=t.status %}</td>
+            <td>
+              <form method="post" action="{% url 'tickets:assign_ticket' t.ticket_number %}" class="d-flex gap-1">
+                {% csrf_token %}
+                <select name="assigned_agent" class="form-select form-select-sm" required>
+                  <option value="">-- Select Agent --</option>
+                  {% for ag in agents %}
+                    <option value="{{ ag.pk }}" {% if t.assigned_agent_id == ag.pk %}selected{% endif %}>{{ ag.display_name }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-sm btn-primary">Assign</button>
+              </form>
+            </td>
+            <td class="small text-muted">{{ t.created_at|date:"M d, Y" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="text-center text-muted py-5">No tickets match the selected filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "includes/pagination.html" %}
+</div>
+{% endblock %}

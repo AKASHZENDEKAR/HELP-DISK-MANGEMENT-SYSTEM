@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Access Denied (403) — HELPDESK AI{% endblock %}
+{% block content %}
+<div class="container py-5 text-center" style="max-width: 560px;">
+  <div class="hd-card p-5">
+    <div class="display-4 text-danger mb-3"><i class="bi bi-shield-exclamation"></i></div>
+    <h1 class="h3 fw-bold">Access Restricted (403)</h1>
+    <p class="text-muted">You do not have permission to view or modify this resource. This security check has been recorded.</p>
+    <a href="{% url 'dashboard:redirect' %}" class="btn btn-primary mt-2">Return to Your Dashboard</a>
+  </div>
+</div>
+{% endblock %}

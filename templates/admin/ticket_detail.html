@@ -1,0 +1,158 @@
+{% extends "base_dashboard.html" %}
+{% block title %}{{ ticket.ticket_number }} — Admin Ticket View{% endblock %}
+{% block page_title %}{{ ticket.ticket_number }} — {{ ticket.title }}{% endblock %}
+{% block page_subtitle %}Created by {{ ticket.created_by.display_name }} on {{ ticket.created_at|date:"M d, Y H:i" }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <!-- Ticket Description -->
+    <div class="hd-card p-4 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="d-flex gap-2 align-items-center">
+          {% include "includes/status_badge.html" with status=ticket.status %}
+          {% include "includes/priority_badge.html" with priority=ticket.priority %}
+          <span class="badge badge-soft-slate">{{ ticket.category.name }}</span>
+        </div>
+        {% if ticket.ai_suggested_priority %}
+          <span class="badge badge-soft-primary"><i class="bi bi-stars me-1"></i>AI Priority: {{ ticket.ai_suggested_priority }}</span>
+        {% endif %}
+      </div>
+      <h2 class="h5 fw-bold">{{ ticket.title }}</h2>
+      <p class="mb-3" style="white-space: pre-line;">{{ ticket.description }}</p>
+
+      {% if attachments %}
+        <div class="border-top pt-3">
+          <div class="small fw-bold text-muted mb-2">Attachments</div>
+          <div class="d-flex flex-wrap gap-2">
+            {% for att in attachments %}
+              <a href="{{ att.file.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-paperclip me-1"></i>{{ att.original_filename }} ({{ att.file_size|filesizeformat }})
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- AI Analysis Panel -->
+    {% if ai_analysis %}
+      <div class="hd-card p-4 mb-4 border-primary-subtle bg-light">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h3 class="h6 fw-bold mb-0"><i class="bi bi-stars text-primary me-1"></i>AI Classification &amp; Sentiment Analysis</h3>
+          <div class="d-flex gap-2">
+            <span class="badge badge-soft-slate">Sentiment: {{ ai_analysis.sentiment }}</span>
+            <button id="aiSummarizeBtn" type="button" class="btn btn-sm btn-outline-primary" data-api-url="{% url 'tickets:api_ai_summarize' ticket.ticket_number %}">
+              Refresh Summary
+            </button>
+          </div>
+        </div>
+        <p id="aiSummaryOutput" class="small mb-2">{{ ai_analysis.summary }}</p>
+        <div class="small text-muted">Suggested Category: <strong>{{ ai_analysis.suggested_category }}</strong> • Department: <strong>{{ ai_analysis.suggested_department }}</strong></div>
+      </div>
+    {% endif %}
+
+    <!-- Conversation Thread -->
+    <div class="hd-card p-4 mb-4">
+      <h3 class="h6 fw-bold mb-3">Conversation &amp; Internal Notes</h3>
+      {% for c in comments %}
+        <div class="p-3 rounded mb-3 {% if c.is_internal %}bg-warning-subtle border border-warning-subtle{% else %}bg-light border{% endif %}">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <div class="small fw-bold">
+              {{ c.author.display_name }}
+              <span class="badge badge-soft-slate ms-1">{{ c.author.get_role_display }}</span>
+              {% if c.is_internal %}<span class="badge text-bg-warning ms-1">Internal Note</span>{% endif %}
+              {% if c.is_ai_assisted %}<span class="badge badge-soft-primary ms-1">AI Assisted</span>{% endif %}
+            </div>
+            <small class="text-muted">{{ c.created_at|date:"M d, Y H:i" }}</small>
+          </div>
+          <div class="small" style="white-space: pre-line;">{{ c.body }}</div>
+        </div>
+      {% empty %}
+        <p class="small text-muted">No comments posted yet.</p>
+      {% endfor %}
+
+      <form method="post" action="{% url 'tickets:add_comment' ticket.ticket_number %}" enctype="multipart/form-data" class="border-top pt-3 mt-3">
+        {% csrf_token %}
+        <input type="hidden" id="isAiAssistedInput" name="is_ai_assisted" value="false">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <label class="form-label fw-semibold mb-0">Post Reply</label>
+          <button id="aiSuggestReplyBtn" type="button" class="btn btn-sm btn-outline-primary" data-api-url="{% url 'tickets:api_ai_suggest_reply' ticket.ticket_number %}">
+            <i class="bi bi-stars me-1"></i>Generate AI Draft
+          </button>
+        </div>
+        <div id="aiApprovalBanner" class="alert alert-info py-2 small d-none">
+          AI draft inserted below. Review and edit before clicking Post Update.
+        </div>
+        {{ comment_form.body }}
+        <div class="row g-2 mt-2 align-items-center">
+          <div class="col-md-6">{{ comment_form.attachment }}</div>
+          <div class="col-md-3">
+            <div class="form-check">
+              {{ comment_form.is_internal }}
+              <label class="form-check-label small" for="{{ comment_form.is_internal.id_for_label }}">Internal note</label>
+            </div>
+          </div>
+          <div class="col-md-3 text-md-end">
+            <button type="submit" class="btn btn-primary btn-sm px-4">Post Update</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <!-- Assign Agent -->
+    <div class="hd-card p-4 mb-3">
+      <h3 class="h6 fw-bold mb-3">Assign Support Agent</h3>
+      <form method="post" action="{% url 'tickets:assign_ticket' ticket.ticket_number %}">
+        {% csrf_token %}
+        <div class="mb-3">{{ assign_form.assigned_agent }}</div>
+        <button type="submit" class="btn btn-primary w-100 btn-sm fw-semibold">Assign Agent</button>
+      </form>
+    </div>
+
+    <!-- Status & Priority Controls -->
+    <div class="hd-card p-4 mb-3">
+      <h3 class="h6 fw-bold mb-3">Update Status &amp; Priority</h3>
+      <form method="post" action="{% url 'tickets:update_status' ticket.ticket_number %}">
+        {% csrf_token %}
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Status</label>
+          <select name="status" class="form-select form-select-sm">
+            {% for code, label in status_choices %}
+              <option value="{{ code }}" {% if ticket.status == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Priority</label>
+          <select name="priority" class="form-select form-select-sm">
+            {% for code, label in priority_choices %}
+              <option value="{{ code }}" {% if ticket.priority == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-dark w-100 btn-sm">Save Ticket Controls</button>
+      </form>
+    </div>
+
+    <!-- History Timeline -->
+    <div class="hd-card p-4">
+      <h3 class="h6 fw-bold mb-3">Ticket History</h3>
+      <div class="list-group list-group-flush small">
+        {% for h in history %}
+          <div class="list-group-item px-0">
+            <div class="fw-semibold">{{ h.action }}</div>
+            {% if h.old_value or h.new_value %}
+              <div class="text-muted">{{ h.old_value }} &rarr; {{ h.new_value }}</div>
+            {% endif %}
+            {% if h.note %}<div class="text-secondary">{{ h.note|truncatechars:100 }}</div>{% endif %}
+            <div class="text-muted" style="font-size: 0.72rem;">{{ h.actor.display_name|default:"System" }} • {{ h.created_at|date:"M d, H:i" }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

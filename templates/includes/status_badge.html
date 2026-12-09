@@ -1,0 +1,13 @@
+{% if status == 'OPEN' %}
+  <span class="badge rounded-pill badge-soft-primary">Open</span>
+{% elif status == 'ASSIGNED' %}
+  <span class="badge rounded-pill badge-soft-warning">Assigned</span>
+{% elif status == 'IN_PROGRESS' %}
+  <span class="badge rounded-pill text-bg-primary">In Progress</span>
+{% elif status == 'WAITING_FOR_USER' %}
+  <span class="badge rounded-pill badge-soft-warning">Waiting for User</span>
+{% elif status == 'RESOLVED' %}
+  <span class="badge rounded-pill badge-soft-success">Resolved</span>
+{% else %}
+  <span class="badge rounded-pill badge-soft-slate">Closed</span>
+{% endif %}

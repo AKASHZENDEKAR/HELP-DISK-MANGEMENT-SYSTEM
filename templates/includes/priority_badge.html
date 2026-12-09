@@ -1,0 +1,9 @@
+{% if priority == 'CRITICAL' %}
+  <span class="badge rounded-pill text-bg-danger"><i class="bi bi-exclamation-octagon me-1"></i>Critical</span>
+{% elif priority == 'HIGH' %}
+  <span class="badge rounded-pill badge-soft-danger">High</span>
+{% elif priority == 'MEDIUM' %}
+  <span class="badge rounded-pill badge-soft-warning">Medium</span>
+{% else %}
+  <span class="badge rounded-pill badge-soft-slate">Low</span>
+{% endif %}

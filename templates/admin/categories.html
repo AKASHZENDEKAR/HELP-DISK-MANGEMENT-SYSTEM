@@ -1,0 +1,64 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Ticket Categories — HELPDESK AI{% endblock %}
+{% block page_title %}Ticket Categories{% endblock %}
+{% block page_subtitle %}Configure support categories and default routing departments{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="hd-card p-4">
+      <h2 class="h6 fw-bold mb-3">Add Ticket Category</h2>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Category Name</label>
+          {{ form.name }}
+          {% if form.name.errors %}<div class="text-danger small">{{ form.name.errors|striptags }}</div>{% endif %}
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Default Department</label>
+          {{ form.default_department }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Description</label>
+          {{ form.description }}
+        </div>
+        <div class="form-check mb-3">
+          {{ form.is_active }}
+          <label class="form-check-label small" for="{{ form.is_active.id_for_label }}">Active category</label>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Add Category</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="hd-card overflow-hidden">
+      <table class="table hd-table align-middle mb-0">
+        <thead>
+          <tr><th>Name</th><th>Default Department</th><th>Tickets</th><th>Status</th><th class="text-end">Action</th></tr>
+        </thead>
+        <tbody>
+          {% for cat in categories %}
+            <tr>
+              <td class="fw-semibold">{{ cat.name }}<div class="small text-muted">{{ cat.description|truncatechars:60 }}</div></td>
+              <td class="small">{{ cat.default_department }}</td>
+              <td><span class="badge badge-soft-slate">{{ cat.ticket_count }}</span></td>
+              <td>
+                {% if cat.is_active %}<span class="badge badge-soft-success">Active</span>
+                {% else %}<span class="badge badge-soft-slate">Inactive</span>{% endif %}
+              </td>
+              <td class="text-end">
+                <form method="post" class="d-inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="toggle">
+                  <input type="hidden" name="category_id" value="{{ cat.pk }}">
+                  <button type="submit" class="btn btn-sm btn-outline-secondary">Toggle</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

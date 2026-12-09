@@ -1,0 +1,239 @@
+/* ==========================================================================
+   HELPDESK AI — Core Design System & Public SaaS Styles
+   ========================================================================== */
+
+:root {
+  --hd-primary: #2563EB;
+  --hd-primary-dark: #1D4ED8;
+  --hd-primary-soft: #EFF6FF;
+  --hd-secondary: #0F172A;
+  --hd-bg: #F8FAFC;
+  --hd-card: #FFFFFF;
+  --hd-border: #E2E8F0;
+  --hd-muted: #64748B;
+  --hd-success: #16A34A;
+  --hd-warning: #F59E0B;
+  --hd-danger: #DC2626;
+  --hd-radius: 14px;
+  --hd-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --hd-shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+  --hd-shadow-lg: 0 20px 45px -12px rgba(37, 99, 235, 0.16);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--hd-bg);
+  color: var(--hd-secondary);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Navbar */
+.hd-navbar {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--hd-border);
+}
+
+.hd-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2563EB, #1E40AF);
+  color: #FFFFFF;
+  font-size: 1.1rem;
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
+}
+
+/* Hero */
+.hd-hero {
+  background: radial-gradient(circle at 85% 15%, rgba(37, 99, 235, 0.10), transparent 45%),
+              radial-gradient(circle at 10% 80%, rgba(15, 23, 42, 0.05), transparent 45%),
+              linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+  padding: 5rem 0 4.5rem;
+  border-bottom: 1px solid var(--hd-border);
+}
+
+.hd-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--hd-primary-soft);
+  color: var(--hd-primary);
+  border: 1px solid rgba(37, 99, 235, 0.2);
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.hd-hero-title {
+  font-size: clamp(2.15rem, 4vw, 3.35rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  color: var(--hd-secondary);
+}
+
+.hd-hero-title span {
+  color: var(--hd-primary);
+}
+
+/* Cards & Subtle Animations */
+.hd-card {
+  background: var(--hd-card);
+  border: 1px solid var(--hd-border);
+  border-radius: var(--hd-radius);
+  box-shadow: var(--hd-shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.hd-card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--hd-shadow-md);
+  border-color: rgba(37, 99, 235, 0.3);
+}
+
+.hd-feature-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  background: var(--hd-primary-soft);
+  color: var(--hd-primary);
+}
+
+/* Mock SaaS Preview Card on Landing Page */
+.hd-preview-shell {
+  background: #0F172A;
+  border-radius: 18px;
+  padding: 1rem;
+  box-shadow: var(--hd-shadow-lg);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.hd-preview-window {
+  background: #F8FAFC;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.hd-preview-bar {
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--hd-border);
+  padding: 0.65rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hd-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Auth Portals */
+.hd-auth-wrapper {
+  min-height: calc(100vh - 72px);
+  display: flex;
+  align-items: center;
+  padding: 2.5rem 1rem;
+  background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.08), transparent 45%), var(--hd-bg);
+}
+
+.hd-auth-card {
+  background: var(--hd-card);
+  border: 1px solid var(--hd-border);
+  border-radius: 18px;
+  box-shadow: var(--hd-shadow-md);
+  overflow: hidden;
+}
+
+.hd-auth-header-admin {
+  background: linear-gradient(135deg, #0F172A, #1E293B);
+  color: #FFFFFF;
+}
+
+.hd-auth-header-user {
+  background: linear-gradient(135deg, #2563EB, #1D4ED8);
+  color: #FFFFFF;
+}
+
+.hd-auth-header-agent {
+  background: linear-gradient(135deg, #0F172A, #2563EB);
+  color: #FFFFFF;
+}
+
+/* Buttons */
+.btn-primary {
+  background-color: var(--hd-primary);
+  border-color: var(--hd-primary);
+  font-weight: 600;
+}
+
+.btn-primary:hover, .btn-primary:focus {
+  background-color: var(--hd-primary-dark);
+  border-color: var(--hd-primary-dark);
+}
+
+.hd-section {
+  padding: 4.5rem 0;
+}
+
+.hd-step-number {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--hd-primary);
+  color: #FFFFFF;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 15px rgba(37, 99, 235, 0.25);
+}
+
+/* Footer */
+.hd-footer {
+  background: var(--hd-secondary);
+  color: #CBD5E1;
+  padding: 3.5rem 0 2rem;
+}
+
+.hd-footer a {
+  color: #94A3B8;
+  text-decoration: none;
+}
+
+.hd-footer a:hover {
+  color: #FFFFFF;
+}
+
+/* Badges */
+.badge-soft-primary { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+.badge-soft-success { background: #ECFDF5; color: #15803D; border: 1px solid #BBF7D0; }
+.badge-soft-warning { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+.badge-soft-danger  { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
+.badge-soft-slate   { background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }
+
+/* Fade-in animation */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hd-animate {
+  animation: fadeSlideUp 0.28s ease-out;
+}

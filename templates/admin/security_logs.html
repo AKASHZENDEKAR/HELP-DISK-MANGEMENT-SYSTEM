@@ -1,0 +1,79 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Security Logs — HELPDESK AI{% endblock %}
+{% block page_title %}Security &amp; Audit Logs{% endblock %}
+{% block page_subtitle %}Login telemetry, brute-force lockouts, RBAC checks, and administrative audit events{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="hd-kpi-card"><div class="small text-muted">Total Audit Events</div><div class="hd-kpi-value">{{ summary.total }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="hd-kpi-card"><div class="small text-muted">Warnings</div><div class="hd-kpi-value text-warning">{{ summary.warnings }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="hd-kpi-card"><div class="small text-muted">Critical Alerts</div><div class="hd-kpi-value text-danger">{{ summary.critical }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="hd-kpi-card"><div class="small text-muted">Failed Logins</div><div class="hd-kpi-value">{{ summary.failed_logins }}</div></div>
+  </div>
+</div>
+
+<div class="hd-card p-3 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label small fw-semibold">Search</label>
+      <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Username, IP, path, or description...">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold">Event Type</label>
+      <select name="event_type" class="form-select">
+        <option value="">All Events</option>
+        {% for code, label in event_choices %}
+          <option value="{{ code }}" {% if selected_event == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold">Severity</label>
+      <select name="severity" class="form-select">
+        <option value="">All Severities</option>
+        {% for code, label in severity_choices %}
+          <option value="{{ code }}" {% if selected_severity == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-primary w-100">Filter</button>
+    </div>
+  </form>
+</div>
+
+<div class="hd-card p-3">
+  <div class="table-responsive">
+    <table class="table hd-table align-middle mb-0 small">
+      <thead>
+        <tr><th>Timestamp</th><th>Severity</th><th>Event</th><th>User</th><th>IP Address</th><th>Details</th></tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+          <tr>
+            <td class="text-nowrap">{{ log.created_at|date:"Y-m-d H:i:s" }}</td>
+            <td>
+              {% if log.severity == 'CRITICAL' %}<span class="badge text-bg-danger">Critical</span>
+              {% elif log.severity == 'WARNING' %}<span class="badge badge-soft-warning">Warning</span>
+              {% else %}<span class="badge badge-soft-slate">Info</span>{% endif %}
+            </td>
+            <td class="fw-semibold">{{ log.get_event_type_display }}</td>
+            <td>{{ log.actor_username|default:"anonymous" }}</td>
+            <td><code>{{ log.ip_address|default:"-" }}</code></td>
+            <td>{{ log.description }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No security log entries recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "includes/pagination.html" %}
+</div>
+{% endblock %}

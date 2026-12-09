@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Support Agent Login — HELPDESK AI{% endblock %}
+{% block content %}
+<div class="hd-auth-wrapper">
+  <div class="container" style="max-width: 460px;">
+    <div class="hd-auth-card">
+      <div class="hd-auth-header-agent p-4">
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <i class="bi bi-headset fs-4"></i>
+          <h1 class="h4 mb-0 fw-bold">Support Agent Login</h1>
+        </div>
+        <p class="small opacity-75 mb-0">Access assigned support queues and AI resolution tools.</p>
+      </div>
+      <div class="p-4">
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger small">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next }}">
+          <div class="mb-3">
+            <label for="{{ form.identifier.id_for_label }}" class="form-label fw-semibold">Email or Username</label>
+            {{ form.identifier }}
+            {% if form.identifier.errors %}<div class="text-danger small mt-1">{{ form.identifier.errors|striptags }}</div>{% endif %}
+          </div>
+          <div class="mb-3">
+            <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold">Password</label>
+            <div class="input-group">
+              {{ form.password }}
+              <button class="btn btn-outline-secondary" type="button" data-toggle-password="#{{ form.password.id_for_label }}" aria-label="Toggle password visibility">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors|striptags }}</div>{% endif %}
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-3 small">
+            <span class="text-muted"><i class="bi bi-info-circle me-1"></i>Provisioned by Admin</span>
+            <a href="{% url 'accounts:password_reset' %}" class="text-decoration-none">Forgot password?</a>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold">Enter Support Workspace</button>
+        </form>
+        <hr class="my-4">
+        <div class="d-flex justify-content-between small">
+          <a href="{% url 'accounts:user_login' %}" class="text-decoration-none">User Login</a>
+          <a href="{% url 'accounts:admin_login' %}" class="text-decoration-none">Admin Login</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+<div class="hd-nav-section-label">Support Portal</div>
+<a href="{% url 'dashboard:user_dashboard' %}" class="hd-sidebar-link {% if request.resolver_match.url_name == 'user_dashboard' %}active{% endif %}">
+  <i class="bi bi-house-door-fill"></i><span>Dashboard</span>
+</a>
+<a href="{% url 'tickets:create_ticket' %}" class="hd-sidebar-link {% if request.resolver_match.url_name == 'create_ticket' %}active{% endif %}">
+  <i class="bi bi-plus-square"></i><span>Create New Ticket</span>
+</a>
+<a href="{% url 'tickets:my_tickets' %}" class="hd-sidebar-link {% if request.resolver_match.url_name == 'my_tickets' %}active{% endif %}">
+  <i class="bi bi-ticket-perforated"></i><span>My Tickets</span>
+</a>
+<a href="{% url 'chatbot:chat' %}" class="hd-sidebar-link {% if request.resolver_match.namespace == 'chatbot' %}active{% endif %}">
+  <i class="bi bi-robot"></i><span>AI Support Assistant</span>
+</a>
+<a href="{% url 'notifications:list' %}" class="hd-sidebar-link {% if request.resolver_match.namespace == 'notifications' %}active{% endif %}">
+  <i class="bi bi-bell"></i><span>Notifications</span>
+</a>

@@ -1,0 +1,61 @@
+{% extends "base_dashboard.html" %}
+{% block title %}System Settings — HELPDESK AI{% endblock %}
+{% block page_title %}Platform Configuration Status{% endblock %}
+{% block page_subtitle %}Environment posture check (all secrets and API keys remain masked in environment variables){% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="hd-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3"><i class="bi bi-database-check text-primary me-2"></i>Database &amp; Storage</h2>
+      <ul class="list-group list-group-flush small">
+        <li class="list-group-item d-flex justify-content-between px-0">
+          <span>Database Engine</span>
+          <strong>{{ db_engine_label }}</strong>
+        </li>
+        <li class="list-group-item d-flex justify-content-between px-0">
+          <span>Debug Mode</span>
+          <span class="badge {% if debug_mode %}badge-soft-warning{% else %}badge-soft-success{% endif %}">{{ debug_mode }}</span>
+        </li>
+        <li class="list-group-item d-flex justify-content-between px-0">
+          <span>Media Storage Backend</span>
+          <code>{{ storage_backend }}</code>
+        </li>
+        <li class="list-group-item d-flex justify-content-between px-0">
+          <span>Cloudinary Persistent Media</span>
+          {% if cloudinary_ready %}<span class="badge badge-soft-success">Configured</span>
+          {% else %}<span class="badge badge-soft-warning">Local Dev Only</span>{% endif %}
+        </li>
+        <li class="list-group-item d-flex justify-content-between px-0">
+          <span>Static Files Storage</span>
+          <code>{{ static_backend }}</code>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="hd-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3"><i class="bi bi-shield-lock text-primary me-2"></i>AI &amp; Security Controls</h2>
+      <ul class="list-group list-group-flush small">
+        <li class="list-group-item d-flex justify-content-between px-0">
+          <span>OpenAI Integration</span>
+          {% if openai_ready %}<span class="badge badge-soft-success">Active ({{ openai_model }})</span>
+          {% else %}<span class="badge badge-soft-warning">Rule-Based Fallback</span>{% endif %}
+        </li>
+        <li class="list-group-item d-flex justify-content-between px-0">
+          <span>Brute-Force Protection (Django Axes)</span>
+          <span class="badge badge-soft-success">{% if axes_enabled %}Enabled (Max {{ axes_limit }} attempts){% else %}Disabled{% endif %}</span>
+        </li>
+        <li class="list-group-item d-flex justify-content-between px-0">
+          <span>Content Security Policy (CSP)</span>
+          <span class="badge badge-soft-success">Active</span>
+        </li>
+        <li class="list-group-item d-flex justify-content-between px-0">
+          <span>API Rate Limiting</span>
+          <span class="badge badge-soft-success">DB-Backed Active</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

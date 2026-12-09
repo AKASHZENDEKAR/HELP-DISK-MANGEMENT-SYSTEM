@@ -1,0 +1,127 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Reports & Analytics — HELPDESK AI{% endblock %}
+{% block page_title %}Reports &amp; Analytics{% endblock %}
+{% block page_subtitle %}PostgreSQL ticket SLA metrics, agent productivity, and customer satisfaction{% endblock %}
+{% block content %}
+{{ chart_payload|json_script:"dashboard-chart-data" }}
+
+<!-- Date Filter Bar -->
+<div class="hd-card p-3 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold">Start Date</label>
+      <input type="date" name="start_date" value="{{ start_date }}" class="form-control">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold">End Date</label>
+      <input type="date" name="end_date" value="{{ end_date }}" class="form-control">
+    </div>
+    <div class="col-md-6 d-flex flex-wrap gap-2 justify-content-md-end">
+      <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Apply Date Filter</button>
+      <a href="{% url 'reports:dashboard' %}" class="btn btn-outline-secondary">Reset</a>
+      <a href="{% url 'reports:export_csv' %}?start_date={{ start_date|urlencode }}&end_date={{ end_date|urlencode }}" class="btn btn-outline-success">
+        <i class="bi bi-download me-1"></i>Export CSV
+      </a>
+    </div>
+  </form>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="hd-kpi-card">
+      <div class="small text-muted fw-semibold">Total Tickets</div>
+      <div class="hd-kpi-value">{{ summary.total }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="hd-kpi-card">
+      <div class="small text-muted fw-semibold">Open / Active</div>
+      <div class="hd-kpi-value text-warning">{{ summary.open }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="hd-kpi-card">
+      <div class="small text-muted fw-semibold">Resolved Tickets</div>
+      <div class="hd-kpi-value text-success">{{ summary.resolved }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="hd-kpi-card">
+      <div class="small text-muted fw-semibold">Avg Resolution (hrs)</div>
+      <div class="hd-kpi-value">{{ summary.avg_resolution_hours }}</div>
+      <div class="small text-muted">CSAT: {{ summary.avg_rating|default:"N/A" }}/5 ({{ summary.feedback_count }})</div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="hd-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Tickets by Category</h2>
+      <div class="hd-chart-box"><canvas id="categoryChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="hd-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Tickets by Priority</h2>
+      <div class="hd-chart-box"><canvas id="priorityChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="hd-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Monthly Ticket Statistics</h2>
+      <div class="hd-chart-box"><canvas id="monthlyChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="hd-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Agent Performance</h2>
+      <div class="hd-chart-box"><canvas id="agentChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="hd-card overflow-hidden h-100">
+      <div class="p-3 border-bottom"><h2 class="h6 fw-bold mb-0">Agent Performance Breakdown</h2></div>
+      <table class="table hd-table align-middle mb-0">
+        <thead><tr><th>Agent</th><th>Assigned</th><th>Resolved</th><th>Resolution Rate</th></tr></thead>
+        <tbody>
+          {% for row in agent_rows %}
+            <tr>
+              <td class="fw-semibold">{{ row.name }}</td>
+              <td>{{ row.assigned }}</td>
+              <td>{{ row.resolved }}</td>
+              <td><span class="badge badge-soft-success">{{ row.rate }}%</span></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-center text-muted py-4">No agent activity recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="hd-card overflow-hidden h-100">
+      <div class="p-3 border-bottom"><h2 class="h6 fw-bold mb-0">Recent User Feedback</h2></div>
+      <div class="list-group list-group-flush p-3">
+        {% for fb in feedback_list %}
+          <div class="list-group-item px-0">
+            <div class="d-flex justify-content-between">
+              <strong class="small">{{ fb.ticket.ticket_number }} • {{ fb.submitted_by.display_name }}</strong>
+              <span class="badge badge-soft-warning">{{ fb.rating }} / 5 <i class="bi bi-star-fill"></i></span>
+            </div>
+            <div class="small text-muted mt-1">{{ fb.comment|default:"No additional comment provided." }}</div>
+          </div>
+        {% empty %}
+          <div class="text-muted text-center py-4 small">No customer feedback submitted yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

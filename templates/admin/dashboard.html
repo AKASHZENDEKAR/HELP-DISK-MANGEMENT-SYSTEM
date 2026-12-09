@@ -1,0 +1,232 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Admin Dashboard — HELPDESK AI{% endblock %}
+{% block page_title %}Administrator Dashboard{% endblock %}
+{% block page_subtitle %}Real-time organization metrics, AI triage insights, and team workload{% endblock %}
+
+{% block content %}
+{{ chart_payload|json_script:"dashboard-chart-data" }}
+
+<!-- 7 Statistics Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl">
+    <div class="hd-kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="small fw-semibold text-muted">Total Users</span>
+        <span class="hd-kpi-icon bg-primary-subtle text-primary"><i class="bi bi-people"></i></span>
+      </div>
+      <div class="hd-kpi-value">{{ stats.total_users }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl">
+    <div class="hd-kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="small fw-semibold text-muted">Total Agents</span>
+        <span class="hd-kpi-icon bg-info-subtle text-info"><i class="bi bi-headset"></i></span>
+      </div>
+      <div class="hd-kpi-value">{{ stats.total_agents }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl">
+    <div class="hd-kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="small fw-semibold text-muted">Total Tickets</span>
+        <span class="hd-kpi-icon bg-dark-subtle text-dark"><i class="bi bi-ticket-detailed"></i></span>
+      </div>
+      <div class="hd-kpi-value">{{ stats.total_tickets }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl">
+    <div class="hd-kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="small fw-semibold text-muted">Open Tickets</span>
+        <span class="hd-kpi-icon bg-warning-subtle text-warning"><i class="bi bi-envelope-open"></i></span>
+      </div>
+      <div class="hd-kpi-value">{{ stats.open_tickets }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl">
+    <div class="hd-kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="small fw-semibold text-muted">In Progress</span>
+        <span class="hd-kpi-icon bg-primary-subtle text-primary"><i class="bi bi-hourglass-split"></i></span>
+      </div>
+      <div class="hd-kpi-value">{{ stats.in_progress_tickets }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl">
+    <div class="hd-kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="small fw-semibold text-muted">Resolved</span>
+        <span class="hd-kpi-icon bg-success-subtle text-success"><i class="bi bi-check-circle"></i></span>
+      </div>
+      <div class="hd-kpi-value">{{ stats.resolved_tickets }}</div>
+    </div>
+  </div>
+  <div class="col-12 col-md-4 col-xl">
+    <div class="hd-kpi-card h-100 border-danger-subtle">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="small fw-semibold text-danger">Critical Tickets</span>
+        <span class="hd-kpi-icon bg-danger-subtle text-danger"><i class="bi bi-exclamation-octagon"></i></span>
+      </div>
+      <div class="hd-kpi-value text-danger">{{ stats.critical_tickets }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- 5 Charts Row -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-4">
+    <div class="hd-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Ticket Status Distribution</h2>
+      <div class="hd-chart-box"><canvas id="statusChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="hd-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Ticket Priority Distribution</h2>
+      <div class="hd-chart-box"><canvas id="priorityChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="hd-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Monthly Ticket Trends</h2>
+      <div class="hd-chart-box"><canvas id="monthlyChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="hd-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Ticket Category Distribution</h2>
+      <div class="hd-chart-box"><canvas id="categoryChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="hd-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Agent Performance (Assigned vs Resolved)</h2>
+      <div class="hd-chart-box"><canvas id="agentChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- Additional Operational Panels -->
+<div class="row g-3 mb-4">
+  <div class="col-xl-7">
+    <div class="hd-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Recent Tickets</h2>
+        <a href="{% url 'dashboard:admin_tickets' %}" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table hd-table align-middle mb-0">
+          <thead>
+            <tr><th>ID</th><th>Title</th><th>User</th><th>Priority</th><th>Status</th><th>Agent</th></tr>
+          </thead>
+          <tbody>
+            {% for t in recent_tickets %}
+              <tr>
+                <td><a href="{% url 'tickets:ticket_detail' t.ticket_number %}" class="fw-semibold text-decoration-none">{{ t.ticket_number }}</a></td>
+                <td>{{ t.title|truncatechars:36 }}</td>
+                <td class="small">{{ t.created_by.display_name }}</td>
+                <td>{% include "includes/priority_badge.html" with priority=t.priority %}</td>
+                <td>{% include "includes/status_badge.html" with status=t.status %}</td>
+                <td class="small">{{ t.assigned_agent.display_name|default:"Unassigned" }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6" class="text-center text-muted py-4">No tickets created yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-5">
+    <div class="hd-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3 text-danger"><i class="bi bi-exclamation-triangle me-1"></i>Critical Ticket Alerts</h2>
+      {% if critical_alerts %}
+        <div class="list-group list-group-flush">
+          {% for c in critical_alerts %}
+            <a href="{% url 'tickets:ticket_detail' c.ticket_number %}" class="list-group-item list-group-item-action px-0">
+              <div class="d-flex justify-content-between">
+                <strong class="small text-danger">{{ c.ticket_number }} — {{ c.title|truncatechars:38 }}</strong>
+                <small class="text-muted">{{ c.created_at|timesince }} ago</small>
+              </div>
+              <div class="small text-muted">By {{ c.created_by.display_name }} • Agent: {{ c.assigned_agent.display_name|default:"Needs Assignment" }}</div>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="hd-empty-state py-4">
+          <i class="bi bi-check2-all fs-2 text-success d-block mb-2"></i>
+          <div class="small">No active critical ticket alerts right now.</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="hd-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Latest Activities</h2>
+      <div class="list-group list-group-flush small">
+        {% for act in latest_activities %}
+          <div class="list-group-item px-0">
+            <div class="fw-semibold">{{ act.ticket.ticket_number }}: {{ act.action }}</div>
+            <div class="text-muted">{{ act.actor.display_name|default:"System" }} • {{ act.created_at|date:"M d, H:i" }}</div>
+          </div>
+        {% empty %}
+          <div class="text-muted py-3 text-center">No recent activity logged.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="hd-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Recent Registrations</h2>
+        <a href="{% url 'dashboard:admin_users' %}" class="small text-decoration-none">Manage</a>
+      </div>
+      <div class="list-group list-group-flush small">
+        {% for u in recent_registrations %}
+          <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ u.display_name }}</div>
+              <div class="text-muted">{{ u.email }}</div>
+            </div>
+            <span class="badge badge-soft-slate">{{ u.department }}</span>
+          </div>
+        {% empty %}
+          <div class="text-muted py-3 text-center">No registered users yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="hd-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Agent Availability</h2>
+        <a href="{% url 'dashboard:admin_agents' %}" class="small text-decoration-none">Manage Agents</a>
+      </div>
+      <div class="list-group list-group-flush small">
+        {% for ag in agent_availability %}
+          <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ ag.user.display_name }}</div>
+              <div class="text-muted">{{ ag.specialty }} • {{ ag.active_count }} active</div>
+            </div>
+            {% if ag.is_available %}
+              <span class="badge badge-soft-success">Available</span>
+            {% else %}
+              <span class="badge badge-soft-slate">Offline</span>
+            {% endif %}
+          </div>
+        {% empty %}
+          <div class="text-muted py-3 text-center">No support agents created yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

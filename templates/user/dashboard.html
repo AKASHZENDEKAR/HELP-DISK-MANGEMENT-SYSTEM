@@ -1,0 +1,170 @@
+{% extends "base_dashboard.html" %}
+{% block title %}User Dashboard — HELPDESK AI{% endblock %}
+{% block page_title %}Hello! How can we help you today?{% endblock %}
+{% block page_subtitle %}Get instant AI troubleshooting recommendations or manage your support requests{% endblock %}
+
+{% block content %}
+{{ status_chart|json_script:"dashboard-chart-data" }}
+
+<!-- Top Hero Banner + Prominent CTA -->
+<div class="hd-card p-4 mb-4 text-white" style="background: linear-gradient(135deg, #2563EB, #0F172A);">
+  <div class="row align-items-center g-3">
+    <div class="col-md-8">
+      <h2 class="h4 fw-bold mb-1">Hello! How can we help you today?</h2>
+      <p class="small opacity-75 mb-0">Try our AI Smart Recommendations below for instant self-service fixes, or submit a support ticket in seconds.</p>
+    </div>
+    <div class="col-md-4 text-md-end">
+      <a href="{% url 'tickets:create_ticket' %}" class="btn btn-light fw-bold px-4 py-2 shadow-sm">
+        <i class="bi bi-plus-circle-fill text-primary me-2"></i>Create New Support Ticket
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- 4 Statistics Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="hd-kpi-card">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="small fw-semibold text-muted">My Total Tickets</span>
+        <span class="hd-kpi-icon bg-primary-subtle text-primary"><i class="bi bi-ticket"></i></span>
+      </div>
+      <div class="hd-kpi-value">{{ stats.total }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="hd-kpi-card">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="small fw-semibold text-muted">Open Tickets</span>
+        <span class="hd-kpi-icon bg-warning-subtle text-warning"><i class="bi bi-envelope-open"></i></span>
+      </div>
+      <div class="hd-kpi-value">{{ stats.open }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="hd-kpi-card">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="small fw-semibold text-muted">In Progress</span>
+        <span class="hd-kpi-icon bg-info-subtle text-info"><i class="bi bi-hourglass-split"></i></span>
+      </div>
+      <div class="hd-kpi-value">{{ stats.in_progress }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="hd-kpi-card">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="small fw-semibold text-muted">Resolved Tickets</span>
+        <span class="hd-kpi-icon bg-success-subtle text-success"><i class="bi bi-check-circle"></i></span>
+      </div>
+      <div class="hd-kpi-value">{{ stats.resolved }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- AI Smart Recommendations Pre-Ticket Engine -->
+  <div class="col-lg-7">
+    <div class="hd-card p-4 h-100 border-primary-subtle">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h5 fw-bold mb-0"><i class="bi bi-stars text-primary me-2"></i>AI Smart Recommendations</h2>
+        <span class="badge badge-soft-primary">Instant Troubleshooting</span>
+      </div>
+      <p class="small text-muted mb-3">Describe your technical problem before creating a ticket (for example: "My laptop is not connecting to Wi-Fi.").</p>
+
+      <form id="smartRecommendForm" data-api-url="{% url 'tickets:api_smart_recommend' %}">
+        <div class="mb-3">
+          <textarea id="smartProblemInput" class="form-control" rows="3" placeholder="Describe the technical issue you are facing..." required></textarea>
+        </div>
+        <button id="smartRecommendBtn" type="submit" class="btn btn-primary">
+          <i class="bi bi-magic me-1"></i>Get AI Troubleshooting Steps
+        </button>
+      </form>
+
+      <div id="smartSolvedBanner" class="alert alert-success mt-3 mb-0 d-none small">
+        <i class="bi bi-check-circle-fill me-1"></i>Awesome! We're glad the AI recommendations solved your problem.
+      </div>
+
+      <div id="smartRecommendResult" class="mt-4 p-3 rounded bg-light border d-none">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div>
+            <span class="small text-muted">Detected Category:</span>
+            <strong id="smartDetectedCategory" class="text-primary ms-1"></strong>
+          </div>
+          <span id="smartEngineBadge" class="badge badge-soft-slate"></span>
+        </div>
+        <div class="mb-2">
+          <div class="small fw-semibold text-dark">Problem Summary</div>
+          <p id="smartProblemSummary" class="small text-muted mb-2"></p>
+        </div>
+        <div class="mb-3">
+          <div class="small fw-semibold text-dark mb-1">Suggested Troubleshooting Steps</div>
+          <ol id="smartStepsList" class="small mb-0 ps-3"></ol>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button id="smartSolvedBtn" type="button" class="btn btn-success btn-sm px-3">
+            <i class="bi bi-check2-circle me-1"></i>This Solved My Problem
+          </button>
+          <a id="smartCreateTicketLink" data-base-url="{% url 'tickets:create_ticket' %}" href="{% url 'tickets:create_ticket' %}" class="btn btn-primary btn-sm px-3">
+            <i class="bi bi-ticket-detailed me-1"></i>Create Support Ticket
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ticket Status Overview Chart & AI Assistant Card -->
+  <div class="col-lg-5">
+    <div class="hd-card p-4 mb-4">
+      <h2 class="h6 fw-bold mb-3">Ticket Status Overview</h2>
+      <div class="hd-chart-box" style="height: 210px;"><canvas id="statusChart"></canvas></div>
+    </div>
+    <div class="hd-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h6 fw-bold mb-0"><i class="bi bi-robot text-primary me-2"></i>AI Support Assistant</h2>
+        <a href="{% url 'chatbot:chat' %}" class="btn btn-sm btn-outline-primary">Open Full Chat</a>
+      </div>
+      <p class="small text-muted mb-2">Need quick answers? Use the floating HelpDesk AI Assistant anytime or open the full chat view.</p>
+      <div class="small text-muted">Unread notifications: <strong>{{ unread_notification_count }}</strong> • <a href="{% url 'notifications:list' %}">View Notifications</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- My Recent Tickets -->
+<div class="hd-card p-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h6 fw-bold mb-0">My Recent Tickets</h2>
+    <a href="{% url 'tickets:my_tickets' %}" class="btn btn-sm btn-outline-primary">View All My Tickets</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table hd-table align-middle mb-0">
+      <thead>
+        <tr><th>Ticket ID</th><th>Title</th><th>Category</th><th>Priority</th><th>Status</th><th>Assigned Agent</th><th>Updated</th></tr>
+      </thead>
+      <tbody>
+        {% for t in recent_tickets %}
+          <tr>
+            <td><a href="{% url 'tickets:ticket_detail' t.ticket_number %}" class="fw-bold text-decoration-none">{{ t.ticket_number }}</a></td>
+            <td><a href="{% url 'tickets:ticket_detail' t.ticket_number %}" class="text-dark text-decoration-none">{{ t.title|truncatechars:42 }}</a></td>
+            <td class="small">{{ t.category.name }}</td>
+            <td>{% include "includes/priority_badge.html" with priority=t.priority %}</td>
+            <td>{% include "includes/status_badge.html" with status=t.status %}</td>
+            <td class="small">{{ t.assigned_agent.display_name|default:"Pending Assignment" }}</td>
+            <td class="small text-muted">{{ t.updated_at|date:"M d, H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7">
+              <div class="hd-empty-state">
+                <i class="bi bi-inbox fs-1 text-primary opacity-50 d-block mb-2"></i>
+                <div class="fw-semibold">No support tickets yet</div>
+                <p class="small mb-3">Ask AI Smart Recommendations above or create your first support ticket.</p>
+                <a href="{% url 'tickets:create_ticket' %}" class="btn btn-primary btn-sm">Create New Support Ticket</a>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Notifications — HELPDESK AI{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+{% block page_subtitle %}Live ticket alerts, assignments, and support replies{% endblock %}
+
+{% block content %}
+<div class="hd-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h6 fw-bold mb-0">All Notifications ({{ unread_count }} unread)</h2>
+    <form method="post" action="{% url 'notifications:mark_all_read' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-sm btn-outline-primary">Mark All as Read</button>
+    </form>
+  </div>
+
+  <div class="list-group list-group-flush">
+    {% for n in notifications %}
+      <div class="list-group-item px-0 d-flex flex-wrap justify-content-between align-items-center gap-2 {% if not n.is_read %}fw-semibold{% endif %}">
+        <div>
+          <div class="d-flex align-items-center gap-2">
+            {% if not n.is_read %}<span class="badge bg-primary rounded-pill">New</span>{% endif %}
+            <span>{{ n.title }}</span>
+          </div>
+          <div class="small text-muted fw-normal">{{ n.message }}</div>
+          <small class="text-muted fw-normal">{{ n.created_at|date:"M d, Y H:i" }}</small>
+        </div>
+        <div class="d-flex gap-2">
+          {% if n.link %}
+            <form method="post" action="{% url 'notifications:mark_read' n.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-primary">Open Ticket</button>
+            </form>
+          {% elif not n.is_read %}
+            <form method="post" action="{% url 'notifications:mark_read' n.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-secondary">Mark Read</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <div class="hd-empty-state">
+        <i class="bi bi-bell-slash fs-1 text-muted d-block mb-2"></i>
+        <div>No notifications yet.</div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

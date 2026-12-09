@@ -1,0 +1,342 @@
+{% extends "base.html" %}
+{% block title %}HELPDESK AI — Smart Support. Faster Resolutions.{% endblock %}
+{% block content %}
+
+<!-- 1. Hero Section -->
+<section id="home" class="hd-hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="hd-hero-badge mb-3">
+          <i class="bi bi-stars"></i>
+          <span>Enterprise AI Support Platform</span>
+        </div>
+        <h1 class="hd-hero-title mb-3">
+          Smart Support. <span>Faster Resolutions.</span>
+        </h1>
+        <p class="lead text-secondary mb-4">
+          An intelligent help desk platform that simplifies support requests, automates ticket management and helps teams resolve technical issues faster with AI.
+        </p>
+        <div class="d-flex flex-wrap gap-3 mb-4">
+          <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg px-4 shadow-sm">
+            Get Started <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+          <a href="#features" class="btn btn-outline-dark btn-lg px-4">
+            Explore Features
+          </a>
+        </div>
+        <div class="d-flex flex-wrap gap-3 text-muted small">
+          <span><i class="bi bi-shield-check text-success me-1"></i>Role-Based Security</span>
+          <span><i class="bi bi-cpu text-primary me-1"></i>GPT-4o-mini + Smart Fallback</span>
+          <span><i class="bi bi-database-check text-primary me-1"></i>PostgreSQL Backed</span>
+        </div>
+      </div>
+
+      <!-- Visually Attractive Dashboard Preview -->
+      <div class="col-lg-6">
+        <div class="hd-preview-shell">
+          <div class="hd-preview-window">
+            <div class="hd-preview-bar">
+              <div class="d-flex align-items-center gap-2">
+                <span class="hd-dot bg-danger"></span>
+                <span class="hd-dot bg-warning"></span>
+                <span class="hd-dot bg-success"></span>
+                <span class="ms-2 small fw-semibold text-muted">HELPDESK AI — Command Center</span>
+              </div>
+              <span class="badge badge-soft-primary">Live Workspace Preview</span>
+            </div>
+            <div class="p-3">
+              <div class="row g-2 mb-3">
+                <div class="col-4">
+                  <div class="bg-white p-2 rounded border">
+                    <div class="text-muted" style="font-size: 0.7rem;">TICKET TRIAGE</div>
+                    <div class="fw-bold text-primary">AI Auto-Classified</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="bg-white p-2 rounded border">
+                    <div class="text-muted" style="font-size: 0.7rem;">PRIORITY</div>
+                    <div class="fw-bold text-warning">Smart Severity</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="bg-white p-2 rounded border">
+                    <div class="text-muted" style="font-size: 0.7rem;">STATUS</div>
+                    <div class="fw-bold text-success">SLA Tracked</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white rounded border p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="small fw-bold"><i class="bi bi-stars text-primary me-1"></i>AI Smart Recommendation</span>
+                  <span class="badge badge-soft-primary">Network Issue</span>
+                </div>
+                <div class="small text-muted mb-2">"My laptop is not connecting to Wi-Fi."</div>
+                <ul class="small mb-0 ps-3 text-secondary">
+                  <li>Check whether Wi-Fi is enabled</li>
+                  <li>Disconnect and reconnect to the network</li>
+                  <li>Check whether other devices can connect</li>
+                </ul>
+              </div>
+
+              <div class="bg-white rounded border p-2 px-3 d-flex justify-content-between align-items-center">
+                <div class="small">
+                  <span class="fw-bold text-dark">HD-2026-0001</span>
+                  <span class="text-muted ms-2">VPN connection timeout</span>
+                </div>
+                <span class="badge badge-soft-success">Assigned to Agent</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Portal Quick Access Bar -->
+<section class="py-4 bg-white border-bottom">
+  <div class="container">
+    <div class="row g-3 align-items-center text-center text-md-start">
+      <div class="col-md-4">
+        <a href="{% url 'accounts:user_login' %}" class="d-flex align-items-center justify-content-center justify-content-md-start gap-3 text-decoration-none p-2 rounded hover-bg">
+          <span class="hd-feature-icon"><i class="bi bi-person-badge"></i></span>
+          <div>
+            <div class="fw-bold text-dark">Employee / User Portal</div>
+            <small class="text-muted">Submit tickets, use AI troubleshooting &amp; track progress</small>
+          </div>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="{% url 'accounts:agent_login' %}" class="d-flex align-items-center justify-content-center justify-content-md-start gap-3 text-decoration-none p-2 rounded">
+          <span class="hd-feature-icon"><i class="bi bi-headset"></i></span>
+          <div>
+            <div class="fw-bold text-dark">Support Agent Workspace</div>
+            <small class="text-muted">Investigate assigned queues &amp; draft AI replies</small>
+          </div>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="{% url 'accounts:admin_login' %}" class="d-flex align-items-center justify-content-center justify-content-md-start gap-3 text-decoration-none p-2 rounded">
+          <span class="hd-feature-icon bg-dark text-white"><i class="bi bi-shield-lock"></i></span>
+          <div>
+            <div class="fw-bold text-dark">Administrator Console</div>
+            <small class="text-muted">Manage teams, assign tickets, view reports &amp; security logs</small>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Platform Features -->
+<section id="features" class="hd-section">
+  <div class="container">
+    <div class="text-center mx-auto mb-5" style="max-width: 650px;">
+      <span class="badge badge-soft-primary px-3 py-2 mb-2">Platform Features</span>
+      <h2 class="fw-bold mb-2">Built for Modern Enterprise Support Teams</h2>
+      <p class="text-muted">Role-separated workspaces, full audit trails, and real-time notifications keep employees, agents, and administrators aligned.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <div class="hd-card hd-card-hover p-4 h-100">
+          <div class="hd-feature-icon mb-3"><i class="bi bi-ticket-detailed"></i></div>
+          <h3 class="h5 fw-bold">Full Ticket Lifecycle</h3>
+          <p class="text-muted mb-0">Unique <code>HD-YYYY-NNNN</code> tracking IDs, status workflows, internal agent notes, validated file attachments, and reopenable resolutions.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="hd-card hd-card-hover p-4 h-100">
+          <div class="hd-feature-icon mb-3"><i class="bi bi-shield-check"></i></div>
+          <h3 class="h5 fw-bold">Strict Role-Based Access</h3>
+          <p class="text-muted mb-0">Dedicated portals and server-verified permissions for Administrators, Support Agents, and Users with brute-force protection via Django Axes.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="hd-card hd-card-hover p-4 h-100">
+          <div class="hd-feature-icon mb-3"><i class="bi bi-graph-up-arrow"></i></div>
+          <h3 class="h5 fw-bold">Real-Time Analytics</h3>
+          <p class="text-muted mb-0">PostgreSQL-backed KPI dashboards, Chart.js trend visualizations, agent performance metrics, SLA tracking, and CSV reporting.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="hd-card hd-card-hover p-4 h-100">
+          <div class="hd-feature-icon mb-3"><i class="bi bi-bell"></i></div>
+          <h3 class="h5 fw-bold">Instant Notifications</h3>
+          <p class="text-muted mb-0">Automatic alerts when tickets are created, assigned, updated, commented on, resolved, or reopened.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="hd-card hd-card-hover p-4 h-100">
+          <div class="hd-feature-icon mb-3"><i class="bi bi-cloud-check"></i></div>
+          <h3 class="h5 fw-bold">Cloud-Ready Storage</h3>
+          <p class="text-muted mb-0">Persistent Cloudinary object storage for ticket attachments with strict MIME/magic-byte and file-size validation.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="hd-card hd-card-hover p-4 h-100">
+          <div class="hd-feature-icon mb-3"><i class="bi bi-journal-text"></i></div>
+          <h3 class="h5 fw-bold">Security Audit Trail</h3>
+          <p class="text-muted mb-0">Every login, failed attempt, assignment change, invalid file rejection, and permission check is recorded cleanly without secrets.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. AI Capabilities -->
+<section id="ai-support" class="hd-section bg-white border-top border-bottom">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5">
+        <span class="badge badge-soft-primary px-3 py-2 mb-2">AI Capabilities</span>
+        <h2 class="fw-bold mb-3">AI That Assists Every Step — Safely &amp; Transparently</h2>
+        <p class="text-muted mb-4">
+          Powered by OpenAI GPT-4o-mini with a built-in deterministic Python rule engine fallback so support operations never stop even if external APIs are offline.
+        </p>
+        <div class="d-grid gap-2">
+          <div class="d-flex align-items-start gap-3">
+            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+            <div><strong>Pre-Ticket Self-Service:</strong> Users get instant troubleshooting steps before even opening a ticket.</div>
+          </div>
+          <div class="d-flex align-items-start gap-3">
+            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+            <div><strong>Human-in-the-Loop Replies:</strong> Agents review and approve every AI-drafted response before sending.</div>
+          </div>
+          <div class="d-flex align-items-start gap-3">
+            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+            <div><strong>Prompt-Injection Defense:</strong> Redacts sensitive tokens and blocks unsafe policy-bypass prompts.</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="hd-card p-3 h-100">
+              <div class="fw-bold mb-1"><i class="bi bi-tags text-primary me-2"></i>Auto Classification</div>
+              <p class="small text-muted mb-0">Detects category, routing department, and priority automatically upon ticket submission.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="hd-card p-3 h-100">
+              <div class="fw-bold mb-1"><i class="bi bi-robot text-primary me-2"></i>HelpDesk AI Assistant</div>
+              <p class="small text-muted mb-0">24/7 floating technical support chatbot for Wi-Fi, passwords, email, laptops, and ticket tracking.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="hd-card p-3 h-100">
+              <div class="fw-bold mb-1"><i class="bi bi-card-text text-primary me-2"></i>Ticket Summarization</div>
+              <p class="small text-muted mb-0">Condenses long issue descriptions and comment threads into clear agent-ready summaries.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="hd-card p-3 h-100">
+              <div class="fw-bold mb-1"><i class="bi bi-emoji-smile text-primary me-2"></i>Sentiment Analysis</div>
+              <p class="small text-muted mb-0">Flags Positive, Neutral, or Negative user sentiment so critical frustrations receive rapid triage.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. How It Works -->
+<section id="how-it-works" class="hd-section">
+  <div class="container">
+    <div class="text-center mx-auto mb-5" style="max-width: 620px;">
+      <span class="badge badge-soft-primary px-3 py-2 mb-2">How It Works</span>
+      <h2 class="fw-bold">From Problem Report to Verified Resolution</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-3">
+        <div class="hd-card p-4 text-center h-100">
+          <div class="hd-step-number mx-auto mb-3">1</div>
+          <h3 class="h6 fw-bold">Describe the Issue</h3>
+          <p class="small text-muted mb-0">Ask HelpDesk AI Assistant or Smart Recommendations for immediate troubleshooting guidance.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="hd-card p-4 text-center h-100">
+          <div class="hd-step-number mx-auto mb-3">2</div>
+          <h3 class="h6 fw-bold">Create &amp; Auto-Triage</h3>
+          <p class="small text-muted mb-0">Unresolved issues convert into pre-filled tickets with AI priority, category, and sentiment tags.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="hd-card p-4 text-center h-100">
+          <div class="hd-step-number mx-auto mb-3">3</div>
+          <h3 class="h6 fw-bold">Agent Investigation</h3>
+          <p class="small text-muted mb-0">Admins assign qualified agents who collaborate with users using AI-assisted response drafts.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="hd-card p-4 text-center h-100">
+          <div class="hd-step-number mx-auto mb-3">4</div>
+          <h3 class="h6 fw-bold">Resolve &amp; Measure</h3>
+          <p class="small text-muted mb-0">Users confirm resolution, leave CSAT feedback, and admins track SLA reports in real time.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Benefits -->
+<section class="hd-section bg-white border-top">
+  <div class="container">
+    <div class="hd-card p-4 p-md-5 text-white" style="background: linear-gradient(135deg, #0F172A, #1E3A8A);">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <h2 class="fw-bold mb-2">Ready to Streamline Your Organization's IT Support?</h2>
+          <p class="text-light opacity-75 mb-0">
+            Launch your workspace, resolve common technical bottlenecks with AI Smart Recommendations, and keep every ticket accountable from open to close.
+          </p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+          <a href="{% url 'accounts:register' %}" class="btn btn-light btn-lg fw-semibold px-4">Create User Account</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Footer -->
+<footer class="hd-footer">
+  <div class="container">
+    <div class="row g-4 mb-4">
+      <div class="col-md-4">
+        <div class="d-flex align-items-center gap-2 text-white fw-bold fs-5 mb-2">
+          <span class="hd-brand-mark"><i class="bi bi-headset"></i></span>
+          <span>HELPDESK AI</span>
+        </div>
+        <p class="small text-secondary mb-0">
+          Intelligent enterprise help desk ticket management powered by Django, PostgreSQL, and OpenAI.
+        </p>
+      </div>
+      <div class="col-6 col-md-4">
+        <h6 class="text-white fw-semibold mb-3">Portals</h6>
+        <ul class="list-unstyled small d-grid gap-2">
+          <li><a href="{% url 'accounts:user_login' %}">User Login</a></li>
+          <li><a href="{% url 'accounts:agent_login' %}">Support Agent Login</a></li>
+          <li><a href="{% url 'accounts:admin_login' %}">Admin Login</a></li>
+          <li><a href="{% url 'accounts:register' %}">User Registration</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-4">
+        <h6 class="text-white fw-semibold mb-3">Platform</h6>
+        <ul class="list-unstyled small d-grid gap-2">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#ai-support">AI Capabilities</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="{% url 'accounts:password_reset' %}">Password Reset</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-top border-secondary border-opacity-25 pt-3 d-flex flex-wrap justify-content-between small text-secondary">
+      <span>&copy; 2026 HELPDESK AI. All rights reserved.</span>
+      <span>Built with Django, PostgreSQL, WhiteNoise &amp; OpenAI</span>
+    </div>
+  </div>
+</footer>
+{% endblock %}

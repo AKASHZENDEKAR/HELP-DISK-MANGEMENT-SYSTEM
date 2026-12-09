@@ -1,0 +1,47 @@
+<button id="chatFabBtn" type="button" class="btn btn-primary hd-chat-fab" aria-label="Open HelpDesk AI Assistant">
+  <i class="bi bi-robot fs-5"></i>
+  <span class="d-none d-sm-inline">HelpDesk AI Assistant</span>
+</button>
+
+<div id="chatDrawer" class="hd-chat-drawer" aria-live="polite">
+  <div class="hd-chat-header">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-stars fs-5"></i>
+      <div>
+        <div class="fw-bold lh-sm">HelpDesk AI Assistant</div>
+        <small class="opacity-75" style="font-size: 0.72rem;">Instant Technical Support</small>
+      </div>
+    </div>
+    <div class="d-flex align-items-center gap-1">
+      <button id="widgetChatClearBtn" type="button" class="btn btn-sm btn-outline-light border-0" title="Clear conversation">
+        <i class="bi bi-trash"></i>
+      </button>
+      <button id="chatCloseBtn" type="button" class="btn btn-sm btn-outline-light border-0" title="Close">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+  </div>
+
+  <div id="widgetChatMessages" class="hd-chat-messages">
+    <div class="hd-bubble hd-bubble-bot">
+      Hi! I'm your AI support assistant. Tell me what problem you're experiencing, and I'll help you find a solution.
+    </div>
+  </div>
+
+  <div class="p-2 border-top bg-white">
+    <div class="d-flex flex-wrap gap-1 mb-2">
+      <button type="button" class="btn btn-light btn-sm border py-0 px-2" style="font-size: 0.72rem;" data-chat-prompt-target="widgetChatInput" data-prompt-text="My internet is not working.">My internet is not working.</button>
+      <button type="button" class="btn btn-light btn-sm border py-0 px-2" style="font-size: 0.72rem;" data-chat-prompt-target="widgetChatInput" data-prompt-text="I forgot my password.">I forgot my password.</button>
+      <button type="button" class="btn btn-light btn-sm border py-0 px-2" style="font-size: 0.72rem;" data-chat-prompt-target="widgetChatInput" data-prompt-text="How do I track my ticket?">Track my ticket?</button>
+    </div>
+    <div id="widgetChatLoading" class="small text-muted mb-1 d-none">
+      <span class="spinner-border spinner-border-sm me-1"></span>Thinking...
+    </div>
+    <form id="widgetChatForm" class="d-flex gap-2" data-ask-url="{% url 'chatbot:api_ask' %}" data-history-url="{% url 'chatbot:api_history' %}" data-clear-url="{% url 'chatbot:api_clear' %}">
+      <input id="widgetChatInput" type="text" class="form-control form-control-sm" placeholder="Describe your technical issue..." maxlength="1500" required>
+      <button id="widgetChatSendBtn" type="submit" class="btn btn-primary btn-sm px-3" aria-label="Send message">
+        <i class="bi bi-send-fill"></i>
+      </button>
+    </form>
+  </div>
+</div>

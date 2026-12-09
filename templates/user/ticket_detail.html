@@ -1,0 +1,123 @@
+{% extends "base_dashboard.html" %}
+{% block title %}{{ ticket.ticket_number }} — My Ticket{% endblock %}
+{% block page_title %}{{ ticket.ticket_number }} — {{ ticket.title }}{% endblock %}
+{% block page_subtitle %}Submitted on {{ ticket.created_at|date:"M d, Y H:i" }} • Assigned Agent: {{ ticket.assigned_agent.display_name|default:"Pending Assignment" }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="hd-card p-4 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="d-flex gap-2 align-items-center">
+          {% include "includes/status_badge.html" with status=ticket.status %}
+          {% include "includes/priority_badge.html" with priority=ticket.priority %}
+          <span class="badge badge-soft-slate">{{ ticket.category.name }}</span>
+        </div>
+        {% if ticket.can_reopen %}
+          <form method="post" action="{% url 'tickets:reopen_ticket' ticket.ticket_number %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-warning">
+              <i class="bi bi-arrow-counterclockwise me-1"></i>Reopen Ticket
+            </button>
+          </form>
+        {% endif %}
+      </div>
+      <h2 class="h5 fw-bold">{{ ticket.title }}</h2>
+      <p class="mb-3" style="white-space: pre-line;">{{ ticket.description }}</p>
+
+      {% if attachments %}
+        <div class="border-top pt-3">
+          <div class="small fw-bold text-muted mb-2">Attachments</div>
+          <div class="d-flex flex-wrap gap-2">
+            {% for att in attachments %}
+              <a href="{{ att.file.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-paperclip me-1"></i>{{ att.original_filename }} ({{ att.file_size|filesizeformat }})
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if ai_analysis and ai_analysis.recommended_steps %}
+      <div class="hd-card p-4 mb-4 border-primary-subtle bg-light">
+        <h3 class="h6 fw-bold mb-2"><i class="bi bi-stars text-primary me-1"></i>AI Recommended Self-Check Steps</h3>
+        <ol class="small mb-0 ps-3">
+          {% for step in ai_analysis.recommended_steps %}
+            <li class="mb-1">{{ step }}</li>
+          {% endfor %}
+        </ol>
+      </div>
+    {% endif %}
+
+    <div class="hd-card p-4 mb-4">
+      <h3 class="h6 fw-bold mb-3">Support Conversation</h3>
+      {% for c in comments %}
+        <div class="p-3 rounded mb-3 bg-light border">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <div class="small fw-bold">
+              {{ c.author.display_name }}
+              <span class="badge badge-soft-slate ms-1">{{ c.author.get_role_display }}</span>
+            </div>
+            <small class="text-muted">{{ c.created_at|date:"M d, Y H:i" }}</small>
+          </div>
+          <div class="small" style="white-space: pre-line;">{{ c.body }}</div>
+        </div>
+      {% empty %}
+        <p class="small text-muted">No replies yet. Add additional context below if needed.</p>
+      {% endfor %}
+
+      <form method="post" action="{% url 'tickets:add_comment' ticket.ticket_number %}" enctype="multipart/form-data" class="border-top pt-3 mt-3">
+        {% csrf_token %}
+        <label class="form-label small fw-semibold">Add a Reply or Attachment</label>
+        {{ comment_form.body }}
+        <div class="row g-2 mt-2 align-items-center">
+          <div class="col-md-8">{{ comment_form.attachment }}</div>
+          <div class="col-md-4 text-md-end">
+            <button type="submit" class="btn btn-primary btn-sm px-4">Send Reply</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    {% if feedback_form %}
+      <div class="hd-card p-4 mb-3 border-success-subtle">
+        <h3 class="h6 fw-bold mb-2"><i class="bi bi-star-fill text-warning me-1"></i>Rate Your Support Experience</h3>
+        <form method="post" action="{% url 'tickets:submit_feedback' ticket.ticket_number %}">
+          {% csrf_token %}
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Rating</label>
+            {{ feedback_form.rating }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Feedback Comment</label>
+            {{ feedback_form.comment }}
+          </div>
+          <button type="submit" class="btn btn-success btn-sm w-100">Submit Feedback</button>
+        </form>
+      </div>
+    {% elif feedback_obj %}
+      <div class="hd-card p-4 mb-3">
+        <h3 class="h6 fw-bold mb-1">Your Submitted Feedback</h3>
+        <div class="badge badge-soft-success mb-2">{{ feedback_obj.rating }} / 5 Stars</div>
+        <p class="small text-muted mb-0">{{ feedback_obj.comment|default:"Thank you for rating this resolution." }}</p>
+      </div>
+    {% endif %}
+
+    <div class="hd-card p-4">
+      <h3 class="h6 fw-bold mb-3">Ticket Activity History</h3>
+      <div class="list-group list-group-flush small">
+        {% for h in history %}
+          <div class="list-group-item px-0">
+            <div class="fw-semibold">{{ h.action }}</div>
+            {% if h.old_value or h.new_value %}<div class="text-muted">{{ h.old_value }} &rarr; {{ h.new_value }}</div>{% endif %}
+            <div class="text-muted" style="font-size: 0.72rem;">{{ h.created_at|date:"M d, H:i" }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

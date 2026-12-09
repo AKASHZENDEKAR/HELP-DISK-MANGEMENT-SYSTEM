@@ -1,0 +1,68 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Create New Ticket — HELPDESK AI{% endblock %}
+{% block page_title %}Create New Support Ticket{% endblock %}
+{% block page_subtitle %}Submit a technical issue with automatic AI classification and priority analysis{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="hd-card p-4">
+      {% if form.non_field_errors %}<div class="alert alert-danger small">{{ form.non_field_errors }}</div>{% endif %}
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="{{ form.title.id_for_label }}" class="form-label fw-semibold">Ticket Title</label>
+          {{ form.title }}
+          {% if form.title.errors %}<div class="text-danger small mt-1">{{ form.title.errors|striptags }}</div>{% endif %}
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label for="{{ form.category.id_for_label }}" class="form-label fw-semibold">Category</label>
+            {{ form.category }}
+            {% if form.category.errors %}<div class="text-danger small mt-1">{{ form.category.errors|striptags }}</div>{% endif %}
+          </div>
+          <div class="col-md-6">
+            <label for="{{ form.priority.id_for_label }}" class="form-label fw-semibold">Priority</label>
+            {{ form.priority }}
+            {% if form.priority.errors %}<div class="text-danger small mt-1">{{ form.priority.errors|striptags }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="{{ form.description.id_for_label }}" class="form-label fw-semibold">Description</label>
+          {{ form.description }}
+          {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors|striptags }}</div>{% endif %}
+        </div>
+
+        <div class="mb-4">
+          <label for="{{ form.attachment.id_for_label }}" class="form-label fw-semibold">Attachment (Optional)</label>
+          {{ form.attachment }}
+          <div class="form-text">{{ form.attachment.help_text }}</div>
+          {% if form.attachment.errors %}<div class="text-danger small mt-1">{{ form.attachment.errors|striptags }}</div>{% endif %}
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary px-4 fw-semibold">
+            <i class="bi bi-send me-1"></i>Submit Support Ticket
+          </button>
+          <a href="{% url 'dashboard:user_dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="hd-card p-4 bg-light">
+      <h2 class="h6 fw-bold mb-2"><i class="bi bi-shield-check text-primary me-2"></i>What Happens Next?</h2>
+      <ul class="small text-muted ps-3 mb-3 d-grid gap-2">
+        <li>Your ticket receives a unique tracking ID (<code>HD-YYYY-NNNN</code>).</li>
+        <li>AI automatically analyzes sentiment, suggested priority, and initial troubleshooting notes.</li>
+        <li>Uploaded attachments are scanned for allowed types and stored safely in cloud object storage.</li>
+        <li>You receive live notifications as soon as an agent is assigned or replies.</li>
+      </ul>
+      <a href="{% url 'dashboard:user_dashboard' %}" class="btn btn-sm btn-outline-primary w-100">Try AI Smart Recommendations First</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

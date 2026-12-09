@@ -1,0 +1,35 @@
+<div class="hd-nav-section-label">Administration</div>
+<a href="{% url 'dashboard:admin_dashboard' %}" class="hd-sidebar-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+  <i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span>
+</a>
+<a href="{% url 'dashboard:admin_users' %}" class="hd-sidebar-link {% if request.resolver_match.url_name == 'admin_users' %}active{% endif %}">
+  <i class="bi bi-people"></i><span>Manage Users</span>
+</a>
+<a href="{% url 'dashboard:admin_agents' %}" class="hd-sidebar-link {% if request.resolver_match.url_name == 'admin_agents' %}active{% endif %}">
+  <i class="bi bi-headset"></i><span>Manage Agents</span>
+</a>
+
+<div class="hd-nav-section-label">Tickets & AI</div>
+<a href="{% url 'dashboard:admin_tickets' %}" class="hd-sidebar-link {% if request.resolver_match.url_name == 'admin_tickets' and not unassigned_only %}active{% endif %}">
+  <i class="bi bi-ticket-detailed"></i><span>All Tickets</span>
+</a>
+<a href="{% url 'dashboard:admin_tickets' %}?unassigned=1" class="hd-sidebar-link {% if unassigned_only %}active{% endif %}">
+  <i class="bi bi-person-plus"></i><span>Assign Tickets</span>
+</a>
+<a href="{% url 'dashboard:admin_categories' %}" class="hd-sidebar-link {% if request.resolver_match.url_name == 'admin_categories' %}active{% endif %}">
+  <i class="bi bi-tags"></i><span>Categories</span>
+</a>
+<a href="{% url 'dashboard:admin_ai_insights' %}" class="hd-sidebar-link {% if request.resolver_match.url_name == 'admin_ai_insights' %}active{% endif %}">
+  <i class="bi bi-stars"></i><span>AI Insights</span>
+</a>
+
+<div class="hd-nav-section-label">Governance</div>
+<a href="{% url 'reports:dashboard' %}" class="hd-sidebar-link {% if request.resolver_match.namespace == 'reports' %}active{% endif %}">
+  <i class="bi bi-bar-chart-line"></i><span>Reports</span>
+</a>
+<a href="{% url 'security:security_logs' %}" class="hd-sidebar-link {% if request.resolver_match.namespace == 'security' %}active{% endif %}">
+  <i class="bi bi-shield-check"></i><span>Security Logs</span>
+</a>
+<a href="{% url 'dashboard:admin_settings' %}" class="hd-sidebar-link {% if request.resolver_match.url_name == 'admin_settings' %}active{% endif %}">
+  <i class="bi bi-gear"></i><span>Settings</span>
+</a>

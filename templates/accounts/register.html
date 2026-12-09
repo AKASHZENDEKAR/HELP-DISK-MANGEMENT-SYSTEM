@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Register Account — HELPDESK AI{% endblock %}
+{% block content %}
+<div class="hd-auth-wrapper">
+  <div class="container" style="max-width: 560px;">
+    <div class="hd-auth-card">
+      <div class="hd-auth-header-user p-4">
+        <h1 class="h4 mb-1 fw-bold"><i class="bi bi-person-plus-fill me-2"></i>Create Your Support Account</h1>
+        <p class="small opacity-75 mb-0">Register as a standard user to submit and track IT support tickets.</p>
+      </div>
+      <div class="p-4">
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger small">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">First Name</label>
+              {{ form.first_name }}
+              {% if form.first_name.errors %}<div class="text-danger small">{{ form.first_name.errors|striptags }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Last Name</label>
+              {{ form.last_name }}
+              {% if form.last_name.errors %}<div class="text-danger small">{{ form.last_name.errors|striptags }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Username</label>
+              {{ form.username }}
+              {% if form.username.errors %}<div class="text-danger small">{{ form.username.errors|striptags }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Department</label>
+              {{ form.department }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Work Email</label>
+              {{ form.email }}
+              {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors|striptags }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Password</label>
+              <div class="input-group">
+                {{ form.password1 }}
+                <button class="btn btn-outline-secondary" type="button" data-toggle-password="#{{ form.password1.id_for_label }}" aria-label="Toggle password visibility">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              {% if form.password1.errors %}<div class="text-danger small">{{ form.password1.errors|striptags }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Confirm Password</label>
+              <div class="input-group">
+                {{ form.password2 }}
+                <button class="btn btn-outline-secondary" type="button" data-toggle-password="#{{ form.password2.id_for_label }}" aria-label="Toggle password visibility">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              {% if form.password2.errors %}<div class="text-danger small">{{ form.password2.errors|striptags }}</div>{% endif %}
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold mt-4">Create Account</button>
+        </form>
+        <div class="text-center mt-3 small">
+          Already have an account? <a href="{% url 'accounts:user_login' %}" class="fw-semibold text-decoration-none">Sign in here</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
