@@ -1,3 +1,7 @@
+from unittest.mock import patch
+
+from django.core.management import call_command
+from django.db import IntegrityError
 from django.test import Client, TestCase
 from django.urls import reverse
 
@@ -93,3 +97,52 @@ class AuthenticationAndPortalTests(TestCase):
         resp = self.client.get(reverse("accounts:password_reset"))
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, "Forgot Your Password?")
+
+    def test_create_admin_command_with_seed_categories(self):
+        call_command(
+            "create_admin",
+            "--username",
+            "cli_admin",
+            "--email",
+            "cli_admin@example.com",
+            "--password",
+            "StrongAdminPass!123",
+            "--seed-categories",
+        )
+        admin_user = User.objects.get(username="cli_admin")
+        self.assertEqual(admin_user.role, User.Role.ADMIN)
+        self.assertTrue(admin_user.is_superuser)
+
+    def test_duplicate_email_or_integrity_error_handled_cleanly_on_register(self):
+        # Direct duplicate email validation
+        resp = self.client.post(
+            reverse("accounts:register"),
+            {
+                "username": "unique_user_99",
+                "first_name": "Dup",
+                "last_name": "User",
+                "email": "user1@example.com",
+                "department": "IT",
+                "password1": "StrongPassword!123",
+                "password2": "StrongPassword!123",
+            },
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "already exists")
+
+        # Concurrent race condition simulated via IntegrityError on save
+        with patch("accounts.forms.UserRegistrationForm.save", side_effect=IntegrityError("duplicate email")):
+            resp2 = self.client.post(
+                reverse("accounts:register"),
+                {
+                    "username": "race_user",
+                    "first_name": "Race",
+                    "last_name": "User",
+                    "email": "race@example.com",
+                    "department": "IT",
+                    "password1": "StrongPassword!123",
+                    "password2": "StrongPassword!123",
+                },
+            )
+            self.assertEqual(resp2.status_code, 200)
+            self.assertContains(resp2, "already exists")

@@ -3,6 +3,7 @@
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods
 
@@ -80,16 +81,21 @@ def register_view(request):
     if request.method == "POST":
         form = UserRegistrationForm(request.POST)
         if form.is_valid():
-            user = form.save()
-            log_security_event(
-                event_type=SecurityLog.EventType.USER_REGISTERED,
-                severity=SecurityLog.Severity.INFO,
-                request=request,
-                actor=user,
-                description=f"New customer/employee account registered: '{user.username}'.",
-            )
-            messages.success(request, "Account created successfully! Please sign in to access your dashboard.")
-            return redirect("accounts:user_login")
+            try:
+                with transaction.atomic():
+                    user = form.save()
+            except IntegrityError:
+                form.add_error(None, "An account with this username or email already exists. Please sign in or choose another.")
+            else:
+                log_security_event(
+                    event_type=SecurityLog.EventType.USER_REGISTERED,
+                    severity=SecurityLog.Severity.INFO,
+                    request=request,
+                    actor=user,
+                    description=f"New customer/employee account registered: '{user.username}'.",
+                )
+                messages.success(request, "Account created successfully! Please sign in to access your dashboard.")
+                return redirect("accounts:user_login")
     else:
         form = UserRegistrationForm()
 

@@ -134,6 +134,12 @@ class UserRegistrationForm(UserCreationForm):
         self.fields["password1"].widget.attrs.update({"class": "form-control", "placeholder": "Minimum 8 characters"})
         self.fields["password2"].widget.attrs.update({"class": "form-control", "placeholder": "Confirm password"})
 
+    def clean_username(self):
+        username = self.cleaned_data["username"].strip()
+        if User.objects.filter(username__iexact=username).exists():
+            raise ValidationError("A user with that username already exists.")
+        return username
+
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
         if User.objects.filter(email__iexact=email).exists():
@@ -198,6 +204,12 @@ class CreateAgentForm(UserCreationForm):
         self.fields["username"].widget.attrs.update({"class": "form-control", "placeholder": "agent_username"})
         self.fields["password1"].widget.attrs.update({"class": "form-control", "placeholder": "Strong temporary password"})
         self.fields["password2"].widget.attrs.update({"class": "form-control", "placeholder": "Confirm password"})
+
+    def clean_username(self):
+        username = self.cleaned_data["username"].strip()
+        if User.objects.filter(username__iexact=username).exists():
+            raise ValidationError("A user with that username already exists.")
+        return username
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()

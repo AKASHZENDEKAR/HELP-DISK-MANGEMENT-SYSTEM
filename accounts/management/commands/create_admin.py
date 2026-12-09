@@ -33,10 +33,15 @@ class Command(BaseCommand):
             action="store_true",
             help="Create default HelpDesk AI ticket categories if they do not exist.",
         )
+        parser.add_argument(
+            "--categories-only",
+            action="store_true",
+            help="Only seed default ticket categories without creating an admin user.",
+        )
 
     @transaction.atomic
     def handle(self, *args, **options):
-        if options["seed_categories"]:
+        if options["seed_categories"] or options["categories_only"]:
             from tickets.models import TicketCategory
 
             created_count = 0
@@ -54,12 +59,12 @@ class Command(BaseCommand):
                     created_count += 1
             self.stdout.write(self.style.SUCCESS(f"Seeded {created_count} new ticket categories."))
 
+        if options["categories_only"]:
+            return
+
         username = options["username"].strip()
         email = options["email"].strip().lower()
         password = options["password"]
-
-        if not username and not email and not password and options["seed_categories"]:
-            return
 
         if not username:
             username = input("Admin username: ").strip()

@@ -79,5 +79,20 @@
         }
       });
     });
+    // Prevent accidental double-click duplicate POST submissions
+    document.querySelectorAll('form[method="post"]').forEach(function (form) {
+      form.addEventListener("submit", function (e) {
+        if (form.dataset.submitting === "true") {
+          e.preventDefault();
+          return;
+        }
+        form.dataset.submitting = "true";
+        setTimeout(function () {
+          form.querySelectorAll('button[type="submit"]').forEach(function (btn) {
+            btn.disabled = true;
+          });
+        }, 0);
+      });
+    });
   });
 })();
