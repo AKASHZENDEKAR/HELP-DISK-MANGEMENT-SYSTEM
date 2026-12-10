@@ -102,3 +102,5 @@ class SecurityAndProductionConfigTests(TestCase):
             self.assertTrue(reloaded.SESSION_COOKIE_SECURE)
             self.assertTrue(reloaded.CSRF_COOKIE_SECURE)
             self.assertTrue(reloaded.SECURE_SSL_REDIRECT)
+            self.assertEqual(reloaded.SESSION_COOKIE_AGE, 3600)
+            self.assertTrue(reloaded.SESSION_SAVE_EVERY_REQUEST)

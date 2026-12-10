@@ -162,8 +162,9 @@ CONTENT_SECURITY_POLICY = {
     }
 }
 
-# Session & Cookie Security Defaults
-SESSION_COOKIE_AGE = 60 * 60 * 8
+# Session & Cookie Security Defaults (1-hour sliding inactivity timeout)
+SESSION_COOKIE_AGE = 60 * 60 * 1
+SESSION_SAVE_EVERY_REQUEST = True
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_HTTPONLY = True
