@@ -45,7 +45,7 @@ HELPDESK AI streamlines IT and customer support across three strictly separated 
 
 - **Backend:** Python 3.13, Django 6.1.4, Django REST Framework 3.18.3, Gunicorn 23.0.0
 - **Database:** PostgreSQL (`psycopg[binary]` v3 + `dj-database-url`), Django ORM
-- **Frontend:** HTML5, CSS3, Bootstrap 5.3, Bootstrap Icons, Chart.js 4.4, Vanilla JavaScript
+- **Frontend:** HTML5, CSS3, Bootstrap 5.3, Bootstrap Icons, Chart.js 4.4, Vanilla JavaScript, React 18 (interactive AI Smart Recommendations & HelpDesk AI Assistant widgets via [react_widgets.js](static/js/react_widgets.js))
 - **AI:** OpenAI Python SDK (`gpt-4o-mini` configurable via `OPENAI_MODEL`) + Rule-Based Engine
 - **Static & Media:** WhiteNoise (`CompressedManifestStaticFilesStorage`) + Cloudinary (`django-cloudinary-storage`)
 - **Security:** Django Auth & RBAC, CSRF, `django-axes`, `django-csp`, custom DB-backed rate limiting
@@ -84,7 +84,7 @@ help disk ticket mangement system/
 ├── reports/                   # Admin date-filtered analytics, Chart.js datasets, CSV export
 ├── security/                  # SecurityLog, RateLimitBucket, rate limiter, Axes signal audit hooks
 ├── templates/                 # Reusable SaaS Bootstrap 5 templates
-└── static/                    # CSS design system, dashboard Chart.js & chatbot JS
+└── static/                    # CSS design system, dashboard Chart.js & React 18 AI widgets JS
 ```
 
 ---

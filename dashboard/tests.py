@@ -117,3 +117,11 @@ class DashboardAndRBACTests(TestCase):
         self.assertEqual(rep.status_code, 200)
         self.assertContains(rep, "Resolved Tickets")
         self.assertTrue(t.ticket_number.startswith("HD-"))
+
+        # User dashboard includes React Smart Recommendations & floating chatbot roots
+        self.client.force_login(self.user)
+        user_dash = self.client.get(reverse("dashboard:user_dashboard"))
+        self.assertEqual(user_dash.status_code, 200)
+        self.assertContains(user_dash, 'id="react-smart-recommend-root"')
+        self.assertContains(user_dash, 'id="react-chatbot-widget-root"')
+        self.assertContains(user_dash, "react_widgets.js")

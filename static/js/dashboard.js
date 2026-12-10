@@ -143,89 +143,6 @@
     }
   }
 
-  function initSmartRecommendations() {
-    const form = document.getElementById("smartRecommendForm");
-    if (!form) return;
-
-    const problemInput = document.getElementById("smartProblemInput");
-    const submitBtn = document.getElementById("smartRecommendBtn");
-    const resultCard = document.getElementById("smartRecommendResult");
-    const categoryEl = document.getElementById("smartDetectedCategory");
-    const summaryEl = document.getElementById("smartProblemSummary");
-    const stepsEl = document.getElementById("smartStepsList");
-    const engineEl = document.getElementById("smartEngineBadge");
-    const solvedBtn = document.getElementById("smartSolvedBtn");
-    const createLink = document.getElementById("smartCreateTicketLink");
-    const solvedBanner = document.getElementById("smartSolvedBanner");
-
-    form.addEventListener("submit", async function (e) {
-      e.preventDefault();
-      const text = (problemInput.value || "").trim();
-      if (text.length < 3) {
-        window.showToast("Please describe your technical issue first.", "warning");
-        return;
-      }
-
-      const originalHtml = submitBtn.innerHTML;
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Analyzing...';
-      if (solvedBanner) solvedBanner.classList.add("d-none");
-
-      try {
-        const resp = await fetch(form.getAttribute("data-api-url"), {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-CSRFToken": window.getCsrfToken(),
-          },
-          body: JSON.stringify({ problem_text: text }),
-        });
-        const data = await resp.json();
-        if (!resp.ok) {
-          window.showToast(data.error || "Unable to analyze problem.", "danger");
-          return;
-        }
-
-        categoryEl.textContent = data.category || "Other";
-        summaryEl.textContent = data.summary || "";
-        if (engineEl) {
-          engineEl.textContent = data.engine_used === "openai" ? "OpenAI + Rules" : "Smart Rule Engine";
-        }
-        stepsEl.innerHTML = "";
-        (data.steps || []).forEach(function (step) {
-          const li = document.createElement("li");
-          li.className = "mb-1";
-          li.textContent = step;
-          stepsEl.appendChild(li);
-        });
-
-        const baseHref = createLink.getAttribute("data-base-url");
-        const params = new URLSearchParams({
-          description: text,
-          category: data.category || "",
-          priority: data.priority || "MEDIUM",
-        });
-        createLink.href = `${baseHref}?${params.toString()}`;
-
-        resultCard.classList.remove("d-none");
-      } catch (err) {
-        window.showToast("Network error while fetching AI recommendations.", "danger");
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = originalHtml;
-      }
-    });
-
-    if (solvedBtn) {
-      solvedBtn.addEventListener("click", function () {
-        resultCard.classList.add("d-none");
-        if (solvedBanner) solvedBanner.classList.remove("d-none");
-        problemInput.value = "";
-        window.showToast("Glad the AI recommendations solved your issue!", "success");
-      });
-    }
-  }
-
   function initAgentAiTools() {
     const draftBtn = document.getElementById("aiSuggestReplyBtn");
     const commentBox = document.getElementById("id_body");
@@ -304,7 +221,6 @@
   document.addEventListener("DOMContentLoaded", function () {
     initSidebarToggle();
     initCharts();
-    initSmartRecommendations();
     initAgentAiTools();
   });
 })();

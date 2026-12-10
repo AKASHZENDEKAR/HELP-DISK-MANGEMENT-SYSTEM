@@ -18,11 +18,22 @@ from security.services import log_security_event
 def chatbot_page_view(request):
     """Dedicated full-screen AI Assistant view with user-scoped chat history."""
     history = ChatMessage.objects.filter(user=request.user).order_by("created_at")[:50]
+    initial_messages = [
+        {
+            "id": m.id,
+            "sender": m.sender,
+            "content": m.content,
+            "suggested_category": m.suggested_category,
+            "engine_used": m.engine_used,
+        }
+        for m in history
+    ]
     return render(
         request,
         "chatbot/chatbot.html",
         {
             "chat_history": history,
+            "initial_messages": initial_messages,
             "suggested_questions": SUGGESTED_QUESTIONS,
         },
     )

@@ -19,6 +19,11 @@ class ChatbotAndRateLimitTests(TestCase):
 
     def test_chatbot_answers_and_user_isolation(self):
         self.client.force_login(self.user_a)
+        page_resp = self.client.get(reverse("chatbot:chat"))
+        self.assertEqual(page_resp.status_code, 200)
+        self.assertContains(page_resp, 'id="react-chatbot-page-root"')
+        self.assertContains(page_resp, "react_widgets.js")
+
         resp = self.client.post(
             reverse("chatbot:api_ask"),
             {"message": "My internet is not working."},
