@@ -1,8 +1,9 @@
+import tempfile
 from io import BytesIO
 from unittest.mock import MagicMock, patch
 
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
@@ -22,6 +23,12 @@ def _make_valid_png_upload(name="screenshot.png"):
 
 class TicketWorkflowAndAITests(TestCase):
     def setUp(self):
+        self._tmp_media = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp_media.cleanup)
+        self._media_override = override_settings(MEDIA_ROOT=self._tmp_media.name)
+        self._media_override.enable()
+        self.addCleanup(self._media_override.disable)
+
         self.client = Client()
         self.admin = User.objects.create_superuser(
             username="t_admin", email="t_admin@example.com", password="StrongPassword!123", role=User.Role.ADMIN
