@@ -6,7 +6,7 @@ Every statistic, chart dataset, and table row is queried directly from Django OR
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db import connections, transaction
+from django.db import connections
 from django.db.models import Count, Q
 from django.db.models.functions import TruncMonth
 from django.http import JsonResponse
@@ -22,7 +22,7 @@ from django.conf import settings
 from notifications.models import Notification
 from security.models import SecurityLog
 from security.services import log_security_event
-from tickets.forms import TicketAssignForm, TicketCategoryForm
+from tickets.forms import TicketCategoryForm
 from tickets.models import AIAnalysis, Ticket, TicketCategory, TicketComment, TicketHistory
 from tickets.views import _apply_ticket_filters
 

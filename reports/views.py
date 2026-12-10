@@ -3,7 +3,7 @@
 import csv
 from datetime import datetime
 
-from django.db.models import Avg, Count, Q
+from django.db.models import Avg, Count
 from django.db.models.functions import TruncMonth
 from django.http import HttpResponse
 from django.shortcuts import render
@@ -11,7 +11,7 @@ from django.utils.dateparse import parse_date
 
 from accounts.decorators import admin_required
 from accounts.models import User
-from tickets.models import Feedback, Ticket, TicketCategory
+from tickets.models import Feedback, Ticket
 
 
 def _filtered_tickets_by_date(request):

@@ -29,7 +29,7 @@ SUGGESTED_QUESTIONS = [
 ]
 
 
-def _rule_based_chat_reply(message: str, user) -> tuple[str, str]:
+def _rule_based_chat_reply(message: str) -> tuple[str, str]:
     """Return a helpful, policy-safe troubleshooting reply and suggested category."""
     lowered = (message or "").lower()
     detected_category = rule_classify_category(message)
@@ -113,7 +113,7 @@ def _rule_based_chat_reply(message: str, user) -> tuple[str, str]:
     )
 
 
-def generate_chatbot_reply(user_message: str, user) -> dict:
+def generate_chatbot_reply(user_message: str, user=None) -> dict:
     """Generate a policy-safe AI Assistant response with OpenAI + deterministic fallback."""
     raw_msg = (user_message or "").strip()
     if not raw_msg:
@@ -136,7 +136,7 @@ def generate_chatbot_reply(user_message: str, user) -> dict:
         }
 
     cleaned_msg = redact_sensitive_text(raw_msg)
-    fallback_reply, fallback_cat = _rule_based_chat_reply(cleaned_msg, user)
+    fallback_reply, fallback_cat = _rule_based_chat_reply(cleaned_msg)
 
     api_key = getattr(settings, "OPENAI_API_KEY", "") or ""
     if not api_key:
