@@ -48,10 +48,13 @@
       }
     }
 
+    let isSending = false;
+
     async function sendMessage(text) {
       const trimmed = (text || "").trim();
-      if (!trimmed) return;
+      if (!trimmed || isSending) return;
 
+      isSending = true;
       appendMessage(messagesBox, "user", trimmed);
       input.value = "";
       if (sendBtn) sendBtn.disabled = true;
@@ -75,6 +78,7 @@
       } catch (err) {
         appendMessage(messagesBox, "assistant", "Connection error. Please try again or create a support ticket.");
       } finally {
+        isSending = false;
         if (sendBtn) sendBtn.disabled = false;
         if (loadingEl) loadingEl.classList.add("d-none");
       }
