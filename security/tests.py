@@ -32,6 +32,7 @@ class SecurityAndProductionConfigTests(TestCase):
             storage = AutoResourceCloudinaryStorage()
             backend = storage._get_backend()
             self.assertEqual(backend._get_resource_type("ticket_attachments/2026/12/a.png"), "image")
+            self.assertEqual(backend._get_resource_type("media/ticket_attachments/2026/12/a"), "image")
             self.assertEqual(backend._get_resource_type("ticket_attachments/2026/12/log.pdf"), "raw")
             self.assertEqual(backend._get_resource_type("ticket_attachments/2026/12/error.log"), "raw")
 

@@ -95,4 +95,14 @@
       });
     });
   });
+
+  // Restore buttons if user returns to a cached page via browser Back button
+  window.addEventListener("pageshow", function () {
+    document.querySelectorAll('form[method="post"]').forEach(function (form) {
+      form.dataset.submitting = "";
+      form.querySelectorAll('button[type="submit"]').forEach(function (btn) {
+        btn.disabled = false;
+      });
+    });
+  });
 })();

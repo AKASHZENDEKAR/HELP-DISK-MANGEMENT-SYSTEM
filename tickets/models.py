@@ -4,7 +4,7 @@ Core Help Desk database models using Django ORM and PostgreSQL-friendly indexes.
 
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
-from django.db import models, transaction
+from django.db import IntegrityError, models, transaction
 from django.utils import timezone
 from django.utils.text import slugify
 
@@ -93,7 +93,8 @@ class Ticket(models.Model):
         year = timezone.now().year
         prefix = f"HD-{year}-"
         latest = (
-            cls.objects.filter(ticket_number__startswith=prefix)
+            cls.objects.select_for_update()
+            .filter(ticket_number__startswith=prefix)
             .order_by("-ticket_number")
             .values_list("ticket_number", flat=True)
             .first()
@@ -108,9 +109,16 @@ class Ticket(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.ticket_number:
-            with transaction.atomic():
-                self.ticket_number = self.generate_ticket_number()
-                super().save(*args, **kwargs)
+            for attempt in range(5):
+                try:
+                    with transaction.atomic():
+                        self.ticket_number = self.generate_ticket_number()
+                        super().save(*args, **kwargs)
+                    return
+                except IntegrityError:
+                    self.ticket_number = ""
+                    if attempt == 4:
+                        raise
             return
         super().save(*args, **kwargs)
 

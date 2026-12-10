@@ -15,7 +15,7 @@ from django.core.exceptions import ImproperlyConfigured
 from django.core.files.storage import Storage
 from django.utils.deconstruct import deconstructible
 
-IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
+RAW_EXTENSIONS = {".pdf", ".txt", ".log", ".csv", ".bin"}
 
 
 def has_cloudinary_credentials() -> bool:
@@ -42,10 +42,12 @@ def _build_cloudinary_backend(*args, **kwargs):
 
     class _DynamicCloudinaryStorage(MediaCloudinaryStorage):
         def _get_resource_type(self, name):
+            # Cloudinary keeps extensions on `raw` public_ids (.pdf, .log) and strips them on `image` public_ids.
+            # Matching on RAW_EXTENSIONS ensures extensionless saved image public_ids still resolve as `image`.
             _, ext = os.path.splitext(str(name).lower())
-            if ext in IMAGE_EXTENSIONS:
-                return "image"
-            return "raw"
+            if ext in RAW_EXTENSIONS:
+                return "raw"
+            return "image"
 
     return _DynamicCloudinaryStorage(*args, **kwargs)
 
