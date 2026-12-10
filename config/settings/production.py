@@ -81,13 +81,23 @@ if DATABASES["default"].get("ENGINE") != "django.db.backends.postgresql":
     raise ImproperlyConfigured("Production database engine must be PostgreSQL (django.db.backends.postgresql).")
 
 # Persistent Media Object Storage (Cloudinary) & WhiteNoise Static Files
+# Only include explicit credential keys when individual env vars are set; otherwise
+# omit them so django-cloudinary-storage reads CLOUDINARY_URL without wiping it out.
 CLOUDINARY_STORAGE = {
-    "CLOUD_NAME": os.environ.get("CLOUDINARY_CLOUD_NAME", "").strip(),
-    "API_KEY": os.environ.get("CLOUDINARY_API_KEY", "").strip(),
-    "API_SECRET": os.environ.get("CLOUDINARY_API_SECRET", "").strip(),
     "SECURE": True,
     "MEDIA_TAG": "helpdesk_media",
 }
+_cloud_name = os.environ.get("CLOUDINARY_CLOUD_NAME", "").strip()
+_cloud_key = os.environ.get("CLOUDINARY_API_KEY", "").strip()
+_cloud_secret = os.environ.get("CLOUDINARY_API_SECRET", "").strip()
+if _cloud_name and _cloud_key and _cloud_secret:
+    CLOUDINARY_STORAGE.update(
+        {
+            "CLOUD_NAME": _cloud_name,
+            "API_KEY": _cloud_key,
+            "API_SECRET": _cloud_secret,
+        }
+    )
 
 STORAGES = {
     "default": {"BACKEND": "config.storage.AutoResourceCloudinaryStorage"},

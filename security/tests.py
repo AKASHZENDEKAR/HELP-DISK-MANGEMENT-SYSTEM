@@ -83,7 +83,7 @@ class SecurityAndProductionConfigTests(TestCase):
             with self.assertRaises(ImproperlyConfigured):
                 _load_prod()
 
-        # Valid Render internal PostgreSQL URL configuration loads cleanly
+        # Valid Render internal PostgreSQL URL configuration loads cleanly with CLOUDINARY_URL only
         with patch.dict(
             os.environ,
             {
@@ -99,6 +99,9 @@ class SecurityAndProductionConfigTests(TestCase):
             self.assertEqual(reloaded.DATABASES["default"]["ENGINE"], "django.db.backends.postgresql")
             self.assertEqual(reloaded.STORAGES["default"]["BACKEND"], "config.storage.AutoResourceCloudinaryStorage")
             self.assertEqual(reloaded.STORAGES["staticfiles"]["BACKEND"], "whitenoise.storage.CompressedManifestStaticFilesStorage")
+            self.assertNotIn("CLOUD_NAME", reloaded.CLOUDINARY_STORAGE)
+            self.assertNotIn("API_KEY", reloaded.CLOUDINARY_STORAGE)
+            self.assertNotIn("API_SECRET", reloaded.CLOUDINARY_STORAGE)
             self.assertTrue(reloaded.SESSION_COOKIE_SECURE)
             self.assertTrue(reloaded.CSRF_COOKIE_SECURE)
             self.assertTrue(reloaded.SECURE_SSL_REDIRECT)

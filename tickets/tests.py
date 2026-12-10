@@ -141,6 +141,10 @@ class TicketWorkflowAndAITests(TestCase):
         self.assertEqual(ticket.reopen_count, 1)
         self.assertEqual(ticket.status, Ticket.Status.IN_PROGRESS)
         self.assertTrue(TicketHistory.objects.filter(ticket=ticket, action="Ticket Reopened").exists())
+        reopen_note = Notification.objects.filter(recipient=self.agent_a, ticket=ticket).order_by("-created_at", "-id").first()
+        self.assertIsNotNone(reopen_note)
+        self.assertIn("Reopened", reopen_note.title)
+        self.assertIn("In Progress", reopen_note.message)
 
     def test_file_upload_restrictions(self):
         self.client.force_login(self.user_a)

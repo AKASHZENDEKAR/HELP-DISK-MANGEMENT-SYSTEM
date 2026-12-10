@@ -97,9 +97,12 @@ def notify_ticket_status_changed(ticket, old_status: str, new_status: str, actor
     if new_status == ticket.Status.RESOLVED:
         title = f"Ticket {ticket.ticket_number} Resolved"
         msg = f"Your ticket '{ticket.title}' has been marked Resolved. You can submit feedback or reopen if needed."
-    elif old_status in {ticket.Status.RESOLVED, ticket.Status.CLOSED} and new_status == ticket.Status.OPEN:
+    elif old_status in {ticket.Status.RESOLVED, ticket.Status.CLOSED} and new_status in {
+        ticket.Status.OPEN,
+        ticket.Status.IN_PROGRESS,
+    }:
         title = f"Ticket {ticket.ticket_number} Reopened"
-        msg = f"Ticket '{ticket.title}' was reopened by {actor.display_name}."
+        msg = f"Ticket '{ticket.title}' was reopened ({status_label}) by {actor.display_name}."
         if ticket.assigned_agent:
             notify_user(
                 ticket.assigned_agent,

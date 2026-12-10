@@ -498,7 +498,7 @@ def reopen_ticket_view(request, ticket_number: str):
             new_value=ticket.status,
             note=f"Reopened by customer (reopen #{ticket.reopen_count}).",
         )
-        notify_ticket_status_changed(ticket, old_status, Ticket.Status.OPEN, request.user)
+        notify_ticket_status_changed(ticket, old_status, ticket.status, request.user)
 
     messages.info(request, f"Ticket {ticket.ticket_number} has been reopened.")
     return redirect("tickets:ticket_detail", ticket_number=ticket.ticket_number)

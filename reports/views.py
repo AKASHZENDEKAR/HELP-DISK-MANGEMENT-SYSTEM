@@ -132,6 +132,14 @@ def reports_dashboard_view(request):
     )
 
 
+def _csv_safe(value) -> str:
+    """Neutralize spreadsheet formula injection in exported CSV cells."""
+    text = str(value) if value is not None else ""
+    if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + text
+    return text
+
+
 @admin_required
 def export_reports_csv_view(request):
     """Export filtered ticket analytics to CSV safely."""
@@ -143,13 +151,13 @@ def export_reports_csv_view(request):
     writer.writerow(["Ticket ID", "Title", "Category", "Priority", "Status", "Created By", "Assigned Agent", "Created At", "Resolved At"])
     for t in qs:
         writer.writerow([
-            t.ticket_number,
-            t.title,
-            t.category.name,
-            t.get_priority_display(),
-            t.get_status_display(),
-            t.created_by.username,
-            t.assigned_agent.username if t.assigned_agent else "Unassigned",
+            _csv_safe(t.ticket_number),
+            _csv_safe(t.title),
+            _csv_safe(t.category.name),
+            _csv_safe(t.get_priority_display()),
+            _csv_safe(t.get_status_display()),
+            _csv_safe(t.created_by.username),
+            _csv_safe(t.assigned_agent.username if t.assigned_agent else "Unassigned"),
             t.created_at.strftime("%Y-%m-%d %H:%M"),
             t.resolved_at.strftime("%Y-%m-%d %H:%M") if t.resolved_at else "",
         ])
