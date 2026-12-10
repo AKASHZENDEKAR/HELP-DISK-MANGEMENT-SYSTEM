@@ -21,8 +21,8 @@ class ChatbotAndRateLimitTests(TestCase):
         self.client.force_login(self.user_a)
         page_resp = self.client.get(reverse("chatbot:chat"))
         self.assertEqual(page_resp.status_code, 200)
-        self.assertContains(page_resp, 'id="react-chatbot-page-root"')
-        self.assertContains(page_resp, "react_widgets.js")
+        self.assertContains(page_resp, 'id="pageChatForm"')
+        self.assertContains(page_resp, "chatbot.js")
 
         resp = self.client.post(
             reverse("chatbot:api_ask"),

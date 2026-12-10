@@ -71,8 +71,43 @@
       </div>
       <p class="small text-muted mb-3">Describe your technical problem before creating a ticket (for example: "My laptop is not connecting to Wi-Fi.").</p>
 
-      <div id="react-smart-recommend-root" data-api-url="{% url 'tickets:api_smart_recommend' %}" data-create-url="{% url 'tickets:create_ticket' %}">
-        <noscript><p class="small text-muted">Enable JavaScript to use interactive AI Smart Recommendations.</p></noscript>
+      <form id="smartRecommendForm" data-api-url="{% url 'tickets:api_smart_recommend' %}">
+        <div class="mb-3">
+          <textarea id="smartProblemInput" class="form-control" rows="3" placeholder="Describe the technical issue you are facing..." required></textarea>
+        </div>
+        <button id="smartRecommendBtn" type="submit" class="btn btn-primary">
+          <i class="bi bi-magic me-1"></i>Get AI Troubleshooting Steps
+        </button>
+      </form>
+
+      <div id="smartSolvedBanner" class="alert alert-success mt-3 mb-0 d-none small">
+        <i class="bi bi-check-circle-fill me-1"></i>Awesome! We're glad the AI recommendations solved your problem.
+      </div>
+
+      <div id="smartRecommendResult" class="mt-4 p-3 rounded bg-light border d-none">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div>
+            <span class="small text-muted">Detected Category:</span>
+            <strong id="smartDetectedCategory" class="text-primary ms-1"></strong>
+          </div>
+          <span id="smartEngineBadge" class="badge badge-soft-slate"></span>
+        </div>
+        <div class="mb-2">
+          <div class="small fw-semibold text-dark">Problem Summary</div>
+          <p id="smartProblemSummary" class="small text-muted mb-2"></p>
+        </div>
+        <div class="mb-3">
+          <div class="small fw-semibold text-dark mb-1">Suggested Troubleshooting Steps</div>
+          <ol id="smartStepsList" class="small mb-0 ps-3"></ol>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button id="smartSolvedBtn" type="button" class="btn btn-success btn-sm px-3">
+            <i class="bi bi-check2-circle me-1"></i>This Solved My Problem
+          </button>
+          <a id="smartCreateTicketLink" data-base-url="{% url 'tickets:create_ticket' %}" href="{% url 'tickets:create_ticket' %}" class="btn btn-primary btn-sm px-3">
+            <i class="bi bi-ticket-detailed me-1"></i>Create Support Ticket
+          </a>
+        </div>
       </div>
     </div>
   </div>

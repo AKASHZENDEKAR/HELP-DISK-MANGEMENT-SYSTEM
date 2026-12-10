@@ -4,15 +4,64 @@
 {% block page_subtitle %}Interactive technical support assistant powered by GPT-4o-mini &amp; rule-based triage{% endblock %}
 
 {% block content %}
-{{ initial_messages|json_script:"react-chatbot-initial-messages" }}
-{{ suggested_questions|json_script:"react-chatbot-suggestions" }}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="hd-card overflow-hidden d-flex flex-column" style="height: 620px;">
+      <div class="hd-chat-header">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-robot fs-4"></i>
+          <div>
+            <div class="fw-bold">HelpDesk AI Assistant</div>
+            <small class="opacity-75">User-scoped private session</small>
+          </div>
+        </div>
+        <button id="pageChatClearBtn" type="button" class="btn btn-sm btn-outline-light">
+          <i class="bi bi-trash me-1"></i>Clear Conversation
+        </button>
+      </div>
 
-<div id="react-chatbot-page-root"
-     data-ask-url="{% url 'chatbot:api_ask' %}"
-     data-history-url="{% url 'chatbot:api_history' %}"
-     data-clear-url="{% url 'chatbot:api_clear' %}"
-     data-create-ticket-url="{% url 'tickets:create_ticket' %}"
-     data-is-user="{% if request.user.is_user_role %}true{% else %}false{% endif %}">
-  <noscript><p class="small text-muted">Please enable JavaScript to chat with HelpDesk AI Assistant.</p></noscript>
+      <div id="pageChatMessages" class="hd-chat-messages">
+        <div class="hd-bubble hd-bubble-bot">
+          Hi! I'm your AI support assistant. Tell me what problem you're experiencing, and I'll help you find a solution.
+        </div>
+        {% for msg in chat_history %}
+          <div class="hd-bubble {% if msg.sender == 'user' %}hd-bubble-user{% else %}hd-bubble-bot{% endif %}">{{ msg.content }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="p-3 border-top bg-white">
+        <div id="pageChatLoading" class="small text-muted mb-2 d-none">
+          <span class="spinner-border spinner-border-sm me-1"></span>AI is analyzing your issue...
+        </div>
+        <form id="pageChatForm" class="d-flex gap-2" data-ask-url="{% url 'chatbot:api_ask' %}" data-history-url="{% url 'chatbot:api_history' %}" data-clear-url="{% url 'chatbot:api_clear' %}">
+          <input id="pageChatInput" type="text" class="form-control" placeholder="Ask a technical question (e.g., My internet is not working)..." maxlength="1500" required>
+          <button id="pageChatSendBtn" type="submit" class="btn btn-primary px-4">
+            <i class="bi bi-send-fill me-1"></i>Send
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="hd-card p-4 mb-3">
+      <h2 class="h6 fw-bold mb-3">Suggested Questions</h2>
+      <div class="d-grid gap-2">
+        {% for q in suggested_questions %}
+          <button type="button" class="btn btn-outline-primary btn-sm text-start" data-chat-prompt-target="pageChatInput" data-prompt-text="{{ q }}">
+            <i class="bi bi-chat-dots me-2"></i>{{ q }}
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if request.user.is_user_role %}
+      <div class="hd-card p-4 bg-light">
+        <h2 class="h6 fw-bold mb-2">Still Need Human Support?</h2>
+        <p class="small text-muted">If the troubleshooting steps don't fix your problem, submit a ticket to connect with a Support Agent.</p>
+        <a href="{% url 'tickets:create_ticket' %}" class="btn btn-primary btn-sm w-100">Create New Support Ticket</a>
+      </div>
+    {% endif %}
+  </div>
 </div>
 {% endblock %}

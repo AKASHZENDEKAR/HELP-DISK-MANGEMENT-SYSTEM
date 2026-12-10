@@ -46,7 +46,7 @@ HELPDESK AI streamlines IT and customer support across three strictly separated 
 
 - **Backend:** Python 3.13, Django 6.1.4, Django REST Framework 3.18.3, Gunicorn 23.0.0
 - **Database:** PostgreSQL (`psycopg[binary]` v3 + `dj-database-url`), Django ORM
-- **Frontend:** HTML5, CSS3, Bootstrap 5.3, Bootstrap Icons, Chart.js 4.4, Vanilla JavaScript, React 18 (interactive AI Smart Recommendations & HelpDesk AI Assistant widgets via [react_widgets.js](static/js/react_widgets.js))
+- **Frontend:** HTML5, CSS3, Bootstrap 5.3, Bootstrap Icons, Chart.js 4.4, Vanilla JavaScript
 - **AI:** OpenAI Python SDK (`gpt-4o-mini` configurable via `OPENAI_MODEL`) + Rule-Based Engine
 - **Static & Media:** WhiteNoise (`CompressedManifestStaticFilesStorage`) + Cloudinary (`django-cloudinary-storage`)
 - **Security:** Django Auth & RBAC, CSRF, `django-axes`, `django-csp`, custom DB-backed rate limiting
@@ -85,7 +85,7 @@ help disk ticket mangement system/
 ├── reports/                   # Admin date-filtered analytics, Chart.js datasets, CSV export
 ├── security/                  # SecurityLog, RateLimitBucket, rate limiter, Axes signal audit hooks
 ├── templates/                 # Reusable SaaS Bootstrap 5 templates
-└── static/                    # CSS design system, dashboard Chart.js & React 18 AI widgets JS
+└── static/                    # CSS design system, dashboard Chart.js & chatbot JS
 ```
 
 ---
@@ -94,7 +94,7 @@ help disk ticket mangement system/
 
 - **Server-Rendered Pages & Forms:** Django views render Bootstrap 5 templates (`templates/`) and validate `POST` forms (`forms.py`) with CSRF protection.
 - **Chart.js Dashboards:** Real PostgreSQL/ORM aggregates are serialized safely via `json_script` and rendered by [static/js/dashboard.js](static/js/dashboard.js).
-- **React 18 Interactive Widgets:** [static/js/react_widgets.js](static/js/react_widgets.js) powers **AI Smart Recommendations** and **HelpDesk AI Assistant** (floating drawer + `/chatbot/`), calling same-origin DRF JSON endpoints with `SessionAuthentication` and `X-CSRFToken`:
+- **Interactive Vanilla JS & REST APIs:** [static/js/dashboard.js](static/js/dashboard.js) and [static/js/chatbot.js](static/js/chatbot.js) power **AI Smart Recommendations**, **Agent AI Drafts**, and **HelpDesk AI Assistant** (floating drawer + `/chatbot/`), calling same-origin DRF JSON endpoints with `SessionAuthentication` and `X-CSRFToken`:
   - `POST /tickets/api/smart-recommend/` — Pre-ticket issue classification & troubleshooting steps
   - `GET /tickets/api/list/` — Role-scoped ticket JSON list
   - `POST /tickets/api/<ticket_number>/ai-suggest-reply/` — Agent/Admin AI reply draft (requires approval before sending)
