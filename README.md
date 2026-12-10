@@ -32,12 +32,13 @@ HELPDESK AI streamlines IT and customer support across three strictly separated 
 - **Floating & Full-Page AI Chatbot:** User-scoped conversation history, suggested quick questions, clear history, and API rate limiting.
 - **Database-Backed Notifications:** Real-time unread count and dropdown notifications on ticket creation, assignment, comments, priority changes, resolution, and reopening.
 - **Security Hardening:**
-  - `django-axes` brute-force lockout protection
-  - `django-csp` Content Security Policy headers (strict `script-src` with zero inline scripts)
+  - `django-axes` brute-force lockout protection (5 failed attempts / 15-minute cooloff)
+  - `django-csp` Content Security Policy headers (strict `script-src` with zero inline scripts or `'unsafe-eval'`)
   - Database-backed API rate limiting (`RateLimitBucket` shared safely across Gunicorn workers)
+  - 1-hour sliding inactivity session timeout (`SESSION_COOKIE_AGE = 3600`, `SESSION_SAVE_EVERY_REQUEST = True`)
   - Strict attachment validation (extension allowlist, 5 MB limit, magic-byte & Pillow image verification, UUID filenames)
   - Persistent **Cloudinary** media object storage in production (`AutoResourceCloudinaryStorage`)
-  - Separate `development.py` and `production.py` settings enforcing `DEBUG=False`, HTTPS redirect, HSTS, secure HttpOnly cookies, and PostgreSQL in production.
+  - Separate `development.py` and `production.py` settings enforcing `DEBUG=False`, HTTPS redirect, HSTS, secure `HttpOnly` cookies, and PostgreSQL in production.
 
 ---
 
@@ -51,7 +52,7 @@ HELPDESK AI streamlines IT and customer support across three strictly separated 
 - **Security:** Django Auth & RBAC, CSRF, `django-axes`, `django-csp`, custom DB-backed rate limiting
 
 > **Dependency Compatibility Note:**
-> `django-cloudinary-storage==0.3.0` uses Django's legacy `MediaCloudinaryStorage` with `resource_type='image'` by default. To support both Django 5+/6+ `STORAGES` configuration and non-image ticket attachments (`.pdf`, `.txt`, `.log`, `.csv`), this project wraps `MediaCloudinaryStorage` in `config/storage.py` (`AutoResourceCloudinaryStorage`), dynamically routing image extensions to `image` and documents/logs to `raw`, while deferring credential evaluation until storage operations run.
+> `django-cloudinary-storage==0.3.0` uses Django's legacy `MediaCloudinaryStorage` with `resource_type='image'` by default. To support both Django 5+/6+ `STORAGES` configuration and non-image ticket attachments (`.pdf`, `.txt`, `.log`, `.csv`), this project wraps `MediaCloudinaryStorage` in `config/storage.py` (`AutoResourceCloudinaryStorage`), matching raw document extensions (`RAW_EXTENSIONS`) so extensionless image `public_id`s saved by Cloudinary still resolve `.url` cleanly as `image` while delaying credential evaluation until storage operations run.
 
 ---
 
@@ -86,6 +87,21 @@ help disk ticket mangement system/
 ├── templates/                 # Reusable SaaS Bootstrap 5 templates
 └── static/                    # CSS design system, dashboard Chart.js & React 18 AI widgets JS
 ```
+
+---
+
+## Frontend–Backend & API Architecture
+
+- **Server-Rendered Pages & Forms:** Django views render Bootstrap 5 templates (`templates/`) and validate `POST` forms (`forms.py`) with CSRF protection.
+- **Chart.js Dashboards:** Real PostgreSQL/ORM aggregates are serialized safely via `json_script` and rendered by [static/js/dashboard.js](static/js/dashboard.js).
+- **React 18 Interactive Widgets:** [static/js/react_widgets.js](static/js/react_widgets.js) powers **AI Smart Recommendations** and **HelpDesk AI Assistant** (floating drawer + `/chatbot/`), calling same-origin DRF JSON endpoints with `SessionAuthentication` and `X-CSRFToken`:
+  - `POST /tickets/api/smart-recommend/` — Pre-ticket issue classification & troubleshooting steps
+  - `GET /tickets/api/list/` — Role-scoped ticket JSON list
+  - `POST /tickets/api/<ticket_number>/ai-suggest-reply/` — Agent/Admin AI reply draft (requires approval before sending)
+  - `POST /tickets/api/<ticket_number>/ai-summarize/` — Agent/Admin thread summary refresh
+  - `POST /chatbot/api/ask/` | `GET /chatbot/api/history/` | `POST /chatbot/api/clear/` — User-scoped AI Assistant APIs
+  - `GET /notifications/api/unread/` — Unread notifications feed
+  - `GET /health/` — Application & database connectivity probe
 
 ---
 
@@ -203,7 +219,7 @@ Render's web service filesystem is ephemeral across deploys and restarts. Media 
 
 ## Running Tests & Pre-Deployment Checks
 
-Run Django checks and the full automated test suite:
+Run Django checks and the full **20-test** automated suite (covering authentication, 3 portals, Axes lockout, RBAC, ticket lifecycle, file upload security, AI fallback, chatbot isolation, rate limiting, CSRF/CSP, Cloudinary routing, 1-hour session timeout, and production settings):
 
 ```bash
 python manage.py check
